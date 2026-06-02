@@ -260,3 +260,21 @@ def new_stopover(client, new_vendor):
         )
         return stopover
     return _new_stopover
+
+
+@pytest.fixture()
+@pytest.mark.django_db
+def new_service_image(client, new_expedition):
+    def _new_service_image(
+        image="services/gallery/2026/06/jungle_gallery.jpg",
+        alt_text="Scenic canopy view of Amazon rainforest"
+    ):
+        expedition = new_expedition()
+        expedition.save()
+        service_image = models.ServiceImage(
+            image=image,
+            alt_text=alt_text,
+            content_object=expedition
+        )
+        return service_image
+    return _new_service_image

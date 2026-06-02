@@ -1,6 +1,7 @@
 import pytest
+from django.contrib.contenttypes.models import ContentType
 
-from teladoshi.models import Expedition, Vendor, Stay, Fleet, Restaurant, Place, Stopover
+from teladoshi.models import Expedition, Vendor, Stay, Fleet, Restaurant, Place, Stopover, ServiceImage
 
 
 @pytest.mark.django_db
@@ -199,3 +200,24 @@ def test_stopover(client, new_stopover):
     }
     assert stopover.transfer_details == "Airport to city center transfer included"
     assert str(stopover) == "Lisbon Rest Stop"
+
+
+@pytest.mark.django_db
+def test_service_image(client, new_service_image):
+    assert ServiceImage.objects.count() == 0
+
+    service_image = new_service_image(
+        image="services/gallery/2026/06/jungle_gallery.jpg",
+        alt_text="Scenic canopy view of Amazon rainforest"
+    )
+    service_image.save()
+
+    assert ServiceImage.objects.count() == 1
+
+    assert service_image.id is not None
+    assert service_image.image == "services/gallery/2026/06/jungle_gallery.jpg"
+    assert service_image.alt_text == "Scenic canopy view of Amazon rainforest"
+    assert service_image.content_object is not None
+    assert service_image.content_type == ContentType.objects.get_for_model(Expedition)
+    assert isinstance(service_image.content_object, Expedition)
+    assert str(service_image) == f"Gallery Image {service_image.id} (expedition)"
