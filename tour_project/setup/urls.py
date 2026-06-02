@@ -11,8 +11,6 @@ router.register(
 )
 
 
-
-
 urlpatterns = (
     router.urls
     # + titles_router.urls

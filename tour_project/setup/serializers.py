@@ -110,15 +110,15 @@ class SendEmailResetSerializer(ModelSerializer):
         parthner = validated_data["parthner"]
         auth = "auth/" if parthner == "CMZ" else ""
         website = (
-                f"{settings.EMAILS[validated_data['parthner']]['WEBSITE']}{auth}"
-                f"reset-password/uid/{reset_instance.token}"
-            )
+            f"{settings.EMAILS[validated_data['parthner']]['WEBSITE']}{auth}"
+            f"reset-password/uid/{reset_instance.token}"
+        )
 
         if parthner == "CECAB":
-                website = (
-                    f"{settings.EMAILS[validated_data['parthner']]['WEBSITE']}"
-                    f"reset/password/?token={reset_instance.token}"
-                )
+            website = (
+                f"{settings.EMAILS[validated_data['parthner']]['WEBSITE']}"
+                f"reset/password/?token={reset_instance.token}"
+            )
 
         convert_to_html_content = render_to_string(
             template_name="emails/email_restore.html",
@@ -142,22 +142,19 @@ class SendEmailResetSerializer(ModelSerializer):
 
         # Send an email using the custom connection
         send_mail(
-    subject="Restaurar a conta",
-    message=plain_message,
-    from_email=(
-        f'{settings.EMAILS[validated_data["parthner"]]["TITLE"]} '
-        f'<{settings.EMAILS[validated_data["parthner"]]["EMAIL"]}>'
-    ),
-    recipient_list=[email],
-    html_message=convert_to_html_content,
-    fail_silently=True,
-    connection=connection,
-)
-
+            subject="Restaurar a conta",
+            message=plain_message,
+            from_email=(
+                f"{settings.EMAILS[validated_data['parthner']]['TITLE']} "
+                f"<{settings.EMAILS[validated_data['parthner']]['EMAIL']}>"
+            ),
+            recipient_list=[email],
+            html_message=convert_to_html_content,
+            fail_silently=True,
+            connection=connection,
+        )
 
         return validated_data
-
-
 
 
 class SetPasswordRetypeSerializer(ModelSerializer):

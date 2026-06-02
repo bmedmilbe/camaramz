@@ -26,6 +26,7 @@ beautifulsoup4 = "4.13.3"
 django-templated-mail = "1.1.1"
 urllib3 = "1.26.20"
 python-slugify = "8.0.4"
+drf-spectacular = "==0.29.0"
 
 [dev-packages]
 autopep8 = "2.3.2"
@@ -35,8 +36,8 @@ pytest-factoryboy = "==2.8.1"
 ruff = "==0.15.14"
 pytest = "==9.0.2"
 pytest-django = "==4.11.1"
-pytest-cov = "==7.0.0"
-
+pytest-cov = "*"
+pytest-xdist = "==3.8.0"
 
 [requires]
 python_version = "3.10"

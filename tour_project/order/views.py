@@ -256,7 +256,7 @@ class AndroidGatewayViewSet(viewsets.ViewSet):
                 # Send email notification out to the client profile registry
                 # mapping hooks
                 send_mail(
-                    subject="Your TelaDoshi booking request is confirmed! " \
+                    subject="Your TelaDoshi booking request is confirmed! "
                     "Secure checkout inside.",
                     message=f"Hi! Your provider has accepted your reservation details. \
                     Complete checkout secure routing links here: {checkout_hosted_url}",

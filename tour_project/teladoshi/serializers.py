@@ -37,31 +37,18 @@ class ServiceImageSerializer(serializers.ModelSerializer):
 
     def get_attached_to(self, obj):
         # 1. Fallback mechanisms to extract the ID and model type safely
-        if isinstance(obj, dict):
-            obj_id = obj.get("object_id")
-            ct_id = obj.get("content_type")
-            ct = ContentType.objects.get(id=ct_id) if ct_id else None
-            model_name = ct.model if ct else None
-        else:
-            obj_id = obj.object_id
-            model_name = obj.content_type.model if obj.content_type else None
-
-        if not obj_id or not model_name:
-            return None
+        obj_id = obj.object_id
+        model_name = obj.content_type.model if obj.content_type else None
 
         data = {"id": obj_id, "model_type": model_name}
 
-        # 2. Add resource-specific name/title fields dynamically if object is loaded
-        target = (
-            getattr(obj, "content_object", None) if not isinstance(obj, dict) else None
-        )
-        if target:
-            if isinstance(target, Vendor):
-                data["display_name"] = target.company_name
-            else:
-                data["display_name"] = getattr(target, "name", "")
-        else:
-            data["display_name"] = "Unknown"
+        # # 2. Add resource-specific name/title fields dynamically if object is loaded
+        # target = (
+        #     getattr(obj, "content_object", None) if not isinstance(obj, dict)
+        # else None
+        # )
+        # if target:
+        #     data["display_name"] = getattr(target, "name", "")
 
         return data
 
@@ -88,31 +75,10 @@ class CatalogReviewSerializer(serializers.ModelSerializer):
 
     def get_attached_to(self, obj):
         # 1. Fallback mechanisms to extract the ID and model type safely
-        if isinstance(obj, dict):
-            obj_id = obj.get("object_id")
-            ct_id = obj.get("content_type")
-            ct = ContentType.objects.get(id=ct_id) if ct_id else None
-            model_name = ct.model if ct else None
-        else:
-            obj_id = obj.object_id
-            model_name = obj.content_type.model if obj.content_type else None
 
-        if not obj_id or not model_name:
-            return None
-
+        obj_id = obj.object_id
+        model_name = obj.content_type.model if obj.content_type else None
         data = {"id": obj_id, "model_type": model_name}
-
-        # 2. Add resource-specific name/title fields dynamically if object is loaded
-        target = (
-            getattr(obj, "content_object", None) if not isinstance(obj, dict) else None
-        )
-        if target:
-            if isinstance(target, Vendor):
-                data["display_name"] = target.company_name
-            else:
-                data["display_name"] = getattr(target, "name", "")
-        else:
-            data["display_name"] = "Unknown"
 
         return data
 
@@ -132,7 +98,6 @@ class BaseServiceSerializer(serializers.ModelSerializer):
 
     def get_reviews(self, obj):
         """Fetches all generic reviews assigned to this specific service instance."""
-        from django.contrib.contenttypes.models import ContentType
 
         content_type = ContentType.objects.get_for_model(obj)
         reviews = Review.objects.filter(content_type=content_type, object_id=obj.id)

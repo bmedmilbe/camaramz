@@ -61,8 +61,7 @@ def test_expedition(client, new_expedition):
     assert expedition.id is not None
     assert expedition.name == "Jungle Canopy Expedition"
     assert (
-        expedition.description
-        == "Immersive guided expedition through "
+        expedition.description == "Immersive guided expedition through "
         "pristine Amazon rainforest with expert naturalists and "
         "wildlife photographers"
     )

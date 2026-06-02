@@ -1,6 +1,7 @@
 # conftest.py
 import pytest
 from django.db import connection
+from django.test import Client
 from django_tenants.utils import get_tenant_domain_model, get_tenant_model
 
 from teladoshi import models
@@ -38,19 +39,35 @@ def tenant_environment(db):
         defaults={"schema_name": "test"},  # Add other required fields here
     )
 
-    # 3. Create the domain for routing
-    if created:
-        DomainModel.objects.create(
-            domain="test.testserver", tenant=test_tenant, is_primary=True
-        )
+    # 3. Create the domain for routing IN THE PUBLIC SCHEMA
+    # (Important: Domain objects are stored in the public schema for all tenants to see)
+    # Set connection to public schema first
+    connection.set_schema_to_public()
 
-    # 4. Switch connection context to the test tenant schema
+    domain_obj, _ = DomainModel.objects.get_or_create(
+        domain="testserver", tenant=test_tenant, defaults={"is_primary": True}
+    )
+
+    # 4. Switch connection context to the test tenant schema for the actual test
     connection.set_tenant(test_tenant)
 
     yield test_tenant
 
     # 5. Clean up / Reset back to public after the test completes
     connection.set_schema_to_public()
+
+
+@pytest.fixture
+def client(db, tenant_environment):
+    """
+    Override the default pytest-django client fixture to include \
+    the correct Host header.
+    This ensures requests are routed to the test tenant.
+    """
+    test_client = Client()
+    # Make all requests include the correct Host header for the test tenant
+    test_client.defaults["HTTP_HOST"] = "testserver"
+    return test_client
 
 
 @pytest.fixture()

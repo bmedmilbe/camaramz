@@ -1,5 +1,6 @@
 import logging
 
+from django.conf import settings
 from django.db import connection
 from django.http import Http404
 from django_tenants.utils import get_tenant_model
@@ -14,12 +15,19 @@ class ProductionHostMiddleware:
     Sanitizes and normalizes incoming HTTP Host headers forwarded by the proxy (Nginx).
     Ensures that trailing dots, custom ports, and proxy host chains are flattened
     so django-tenants can consistently match the custom domain.
+    NOTE: This middleware is DISABLED in DEBUG mode to allow test/development
+    domains to pass through without rewriting to production domains.
     """
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
+        # Skip host rewriting in development/test environments
+        if settings.DEBUG:
+            return self.get_response(request)
+
+        # PRODUCTION ONLY: Apply hostname rewriting for production environments
         # 1. Read the dedicated tenant header injected by Nginx regex matching
         nginx_tenant = request.META.get("HTTP_X_TENANT")
 
@@ -104,10 +112,12 @@ class TenantMiddleware:
             host = request.META.get("HTTP_X_FORWARDED_HOST") or request.META.get(
                 "HTTP_HOST"
             )
+
             if host and "," in host:
                 host = host.split(",")[0].strip()
 
             # --- STRATEGY 1: Exact Match Lookup against Domain table ---
+            # NOTE: Domain objects are stored in the public schema
             if host:
                 host = host.split(":")[0].strip().lower()
                 try:
