@@ -1,8 +1,9 @@
 import logging
-import os
+
 from django.db import connection
 from django.http import Http404
 from django_tenants.utils import get_tenant_model
+
 from core.models import Domain  # Adjust the import based on your app structure
 
 logger = logging.getLogger(__name__)
@@ -20,30 +21,36 @@ class ProductionHostMiddleware:
 
     def __call__(self, request):
         # 1. Read the dedicated tenant header injected by Nginx regex matching
-        nginx_tenant = request.META.get('HTTP_X_TENANT')
+        nginx_tenant = request.META.get("HTTP_X_TENANT")
 
-        if nginx_tenant and nginx_tenant != '$tenant' and nginx_tenant.strip():
+        if nginx_tenant and nginx_tenant != "$tenant" and nginx_tenant.strip():
             # Construct the virtual target host expected by the Django application
             clean_host = f"{nginx_tenant.strip().lower()}.teladoshi.com"
         else:
             # Fall back to standard proxy/HTTP headers if X-Tenant is missing
-            host = request.META.get('HTTP_X_FORWARDED_HOST') or request.META.get('HTTP_HOST')
-            if host and ',' in host:
-                host = host.split(',')[0].strip()
+            host = request.META.get("HTTP_X_FORWARDED_HOST") or request.META.get(
+                "HTTP_HOST"
+            )
+            if host and "," in host:
+                host = host.split(",")[0].strip()
 
             # Remove custom ports and strip trailing dots
-            clean_host = host.split(':')[0].strip().lower().rstrip('.') if host else 'teladoshi.com'
+            clean_host = (
+                host.split(":")[0].strip().lower().rstrip(".")
+                if host
+                else "teladoshi.com"
+            )
 
         # -----------------------------------------------------------------
         # FORCE REWRITE FOR RAILWAY INTERNAL HOST (Nginx $proxy_host bypass)
         # -----------------------------------------------------------------
-        if clean_host == 'cms-production-35e8.up.railway.app':
-            clean_host = 'teladoshi.com'
+        if clean_host == "cms-production-35e8.up.railway.app":
+            clean_host = "teladoshi.com"
 
         # Inject the sanitized host back into request.META for native Django components
-        request.META['HTTP_HOST'] = clean_host
-        request.META['SERVER_NAME'] = clean_host
-        request.META['HTTP_X_FORWARDED_HOST'] = clean_host
+        request.META["HTTP_HOST"] = clean_host
+        request.META["SERVER_NAME"] = clean_host
+        request.META["HTTP_X_FORWARDED_HOST"] = clean_host
 
         return self.get_response(request)
 
@@ -59,24 +66,25 @@ class ProxyPrefixMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        prefix = request.META.get('HTTP_X_FORWARDED_PREFIX')
+        prefix = request.META.get("HTTP_X_FORWARDED_PREFIX")
 
         if prefix:
             # Inform Django about the prefix context for accurate URL reversing
             from django.urls import set_script_prefix
+
             set_script_prefix(prefix)
 
             # Strip the upstream prefix from request paths to allow core URL pattern matching
             if request.path.startswith(prefix):
-                request.path = request.path[len(prefix):]
+                request.path = request.path[len(prefix) :]
             if request.path_info.startswith(prefix):
-                request.path_info = request.path_info[len(prefix):]
+                request.path_info = request.path_info[len(prefix) :]
 
             # Guarantee that empty paths default to a single slash to prevent routing failures
-            if not request.path.startswith('/'):
-                request.path = '/' + request.path
-            if not request.path_info.startswith('/'):
-                request.path_info = '/' + request.path_info
+            if not request.path.startswith("/"):
+                request.path = "/" + request.path
+            if not request.path_info.startswith("/"):
+                request.path_info = "/" + request.path_info
 
         return self.get_response(request)
 
@@ -86,19 +94,23 @@ class TenantMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        tenant = getattr(request, 'tenant', None)
+        tenant = getattr(request, "tenant", None)
         original_domain = None
 
         if not tenant:
-            host = request.META.get('HTTP_X_FORWARDED_HOST') or request.META.get('HTTP_HOST')
-            if host and ',' in host:
-                host = host.split(',')[0].strip()
+            host = request.META.get("HTTP_X_FORWARDED_HOST") or request.META.get(
+                "HTTP_HOST"
+            )
+            if host and "," in host:
+                host = host.split(",")[0].strip()
 
             # --- STRATEGY 1: Exact Match Lookup against Domain table ---
             if host:
-                host = host.split(':')[0].strip().lower()
+                host = host.split(":")[0].strip().lower()
                 try:
-                    domain_obj = Domain.objects.select_related('tenant').get(domain=host)
+                    domain_obj = Domain.objects.select_related("tenant").get(
+                        domain=host
+                    )
                     tenant = domain_obj.tenant
                     original_domain = domain_obj.domain
                 except Domain.DoesNotExist:
@@ -106,13 +118,15 @@ class TenantMiddleware:
 
             # --- STRATEGY 2: Dynamic Subdomain Prefix Filter ---
             if not tenant:
-                tenant_subdomain = request.META.get('HTTP_X_TENANT')
-                if tenant_subdomain and tenant_subdomain != '$tenant':
+                tenant_subdomain = request.META.get("HTTP_X_TENANT")
+                if tenant_subdomain and tenant_subdomain != "$tenant":
                     tenant_subdomain = tenant_subdomain.strip().lower()
                     try:
-                        domain_obj = Domain.objects.select_related('tenant').filter(
-                            domain__startswith=tenant_subdomain
-                        ).first()
+                        domain_obj = (
+                            Domain.objects.select_related("tenant")
+                            .filter(domain__startswith=tenant_subdomain)
+                            .first()
+                        )
                         if domain_obj:
                             tenant = domain_obj.tenant
                             original_domain = domain_obj.domain
@@ -121,8 +135,8 @@ class TenantMiddleware:
 
             # --- STRATEGY 3: Direct Tenant Model Lookup ---
             if not tenant:
-                tenant_subdomain = request.META.get('HTTP_X_TENANT')
-                if tenant_subdomain and tenant_subdomain != '$tenant':
+                tenant_subdomain = request.META.get("HTTP_X_TENANT")
+                if tenant_subdomain and tenant_subdomain != "$tenant":
                     tenant_subdomain = tenant_subdomain.strip().lower()
                     try:
                         TenantModel = get_tenant_model()
@@ -134,10 +148,10 @@ class TenantMiddleware:
                         logger.error(f"Critical Tenant Fallback execution error: {e}")
 
             # --- STRATEGY 4 (NEW): ROOT DOMAIN PUBLIC SCHEMA FALLBACK ---
-            if not tenant and host in ['teladoshi.com', 'xmambos.com']:
+            if not tenant and host in ["teladoshi.com", "xmambos.com"]:
                 try:
                     TenantModel = get_tenant_model()
-                    tenant = TenantModel.objects.get(schema_name='public')
+                    tenant = TenantModel.objects.get(schema_name="public")
                     original_domain = host
                 except TenantModel.DoesNotExist:
                     logger.error("Public tenant schema record missing in database.")
@@ -149,9 +163,9 @@ class TenantMiddleware:
             connection.set_tenant(request.tenant)
 
             if original_domain:
-                request.META['HTTP_HOST'] = original_domain
-                request.META['SERVER_NAME'] = original_domain
-                request.META['HTTP_X_FORWARDED_HOST'] = original_domain
+                request.META["HTTP_HOST"] = original_domain
+                request.META["SERVER_NAME"] = original_domain
+                request.META["HTTP_X_FORWARDED_HOST"] = original_domain
 
             return self.get_response(request)
         else:

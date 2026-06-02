@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0008_user_valid'),
+        ("core", "0008_user_valid"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='user',
-            name='parthner',
+            model_name="user",
+            name="parthner",
             field=models.IntegerField(default=1, null=True),
         ),
     ]

@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('setup', '0002_alter_usertokens_email'),
+        ("setup", "0002_alter_usertokens_email"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='usertokens',
-            name='token',
+            model_name="usertokens",
+            name="token",
             field=models.CharField(max_length=255),
         ),
     ]

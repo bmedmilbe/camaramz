@@ -10,21 +10,12 @@ Tests cover:
 """
 
 import pytest
-from rest_framework import status
-from rest_framework.test import APIClient
-from datetime import date, timedelta
-from certificates.models import (
-    Certificate, Country, County, Person, PersonBirthAddress,
-    CertificateTitle, CertificateTypes, House, Street, Town,
-    IDType, Instituition, Parent, Ifen, BiuldingType, Cemiterio, Coval, Change
-)
-from certificates.serializers import PersonCreateOrUpdateSerializer
 from django_tenants.utils import tenant_context
+from rest_framework import status
 
 
 @pytest.mark.django_db
 class TestPersonAPI:
-
     def test_create_person(self, tenant_a, person_data):
         # FIX: person_data has a relation to Country.
         # Accessing person_data requires the schema context.
@@ -38,14 +29,17 @@ class TestPersonAPI:
             assert full_name == "John Doe"
 
     def test_get_persons_list_permissions(self, staff_client, non_staff_client):
-        # The fixtures now handle SERVER_NAME, so no context needed here for the API call
+        # The fixtures now handle SERVER_NAME,
+        # so no context needed here for the API call
         client_staff, _, _ = staff_client
         client_non_staff, _ = non_staff_client
         url = "/certificates/persons"
         assert client_staff.get(url).status_code == status.HTTP_200_OK
         assert client_non_staff.get(url).status_code == status.HTTP_403_FORBIDDEN
 
-    def test_create_person_staff_only(self, tenant_a, non_staff_client, id_type_data, house_data):
+    def test_create_person_staff_only(
+        self, tenant_a, non_staff_client, id_type_data, house_data
+    ):
         client_non_staff, _ = non_staff_client
         url = "/certificates/persons"
         # FIX: accessing id_type_data.id triggers a query to 'certificates_idtype'
@@ -55,7 +49,7 @@ class TestPersonAPI:
                 "id_type": id_type_data.id,
                 "address": house_data.id,
             }
-        response = client_non_staff.post(url, data, format='json')
+        response = client_non_staff.post(url, data, format="json")
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
     def test_person_detail_isolation(self, api_client_b, person_data):

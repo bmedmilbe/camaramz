@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('teladoshi', '0004_vendor_contact_phone_alter_vendor_contact_email'),
+        ("teladoshi", "0004_vendor_contact_phone_alter_vendor_contact_email"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='vendor',
-            name='contact_phone',
+            model_name="vendor",
+            name="contact_phone",
             field=models.CharField(max_length=20),
         ),
     ]

@@ -4,15 +4,23 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0024_alter_clientapp_app'),
+        ("core", "0024_alter_clientapp_app"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='clientapp',
-            name='app',
-            field=models.CharField(choices=[('cms', 'Cms'), ('certificates', 'Certificates'), ('troca', 'Troca'), ('teladoshi', 'Teladoshi'), ('order', 'Order')], max_length=100),
+            model_name="clientapp",
+            name="app",
+            field=models.CharField(
+                choices=[
+                    ("cms", "Cms"),
+                    ("certificates", "Certificates"),
+                    ("troca", "Troca"),
+                    ("teladoshi", "Teladoshi"),
+                    ("order", "Order"),
+                ],
+                max_length=100,
+            ),
         ),
     ]

@@ -1,7 +1,8 @@
-from django.db import models
-from django.core.validators import MinValueValidator
-from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
+from django.contrib.contenttypes.models import ContentType
+from django.core.validators import MinValueValidator
+from django.db import models
+
 # --- REUSABLE MEDIA UTILITIES ---
 
 
@@ -10,18 +11,22 @@ class ServiceImage(models.Model):
     Stores multiple images for a single service to support
     nested gallery URLs dynamically across any catalog type.
     """
-    image = models.ImageField(upload_to='services/gallery/%Y/%m/')
-    alt_text = models.CharField(max_length=255, blank=True, help_text="SEO friendly description")
+
+    image = models.ImageField(upload_to="services/gallery/%Y/%m/")
+    alt_text = models.CharField(
+        max_length=255, blank=True, help_text="SEO friendly description"
+    )
 
     # Generic Link fields that connect this table to any concrete service model
     content_type = models.ForeignKey(
         ContentType,
         on_delete=models.CASCADE,
-        related_name='gallery_images',
+        related_name="gallery_images",
         null=True,
-        blank=True)
+        blank=True,
+    )
     object_id = models.PositiveIntegerField(null=True, blank=True)
-    content_object = GenericForeignKey('content_type', 'object_id')
+    content_object = GenericForeignKey("content_type", "object_id")
 
     def __str__(self):
         return f"Gallery Image {self.id} ({self.content_type.model})"
@@ -29,22 +34,30 @@ class ServiceImage(models.Model):
 
 # --- MODEL MANAGERS FOR OPTIMIZED DB RETRIEVAL ---
 
+
 class ServiceManager(models.Manager):
     """Unified manager that automatically handles vendor lookups and prefetches galleries."""
 
     def get_queryset(self):
-        return super().get_queryset().select_related('vendor').prefetch_related('gallery', 'reviews')
+        return (
+            super()
+            .get_queryset()
+            .select_related("vendor")
+            .prefetch_related("gallery", "reviews")
+        )
 
 
 # --- VENDOR & ABSTRACT BASE MODEL ---
 
+
 class Vendor(models.Model):
     """Ties marketplace entities back to a specific operator."""
+
     company_name = models.CharField(max_length=255)
     is_verified = models.BooleanField(default=False)
     contact_email = models.EmailField()
     contact_phone = models.CharField(max_length=20)
-    logo = models.ImageField(upload_to='vendors/logos/', null=True, blank=True)
+    logo = models.ImageField(upload_to="vendors/logos/", null=True, blank=True)
 
     def __str__(self):
         return self.company_name
@@ -52,21 +65,24 @@ class Vendor(models.Model):
 
 class BaseService(models.Model):
     """Abstract model to share common fields across services."""
-    vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE, related_name="%(class)s_services")
+
+    vendor = models.ForeignKey(
+        Vendor, on_delete=models.CASCADE, related_name="%(class)s_services"
+    )
     name = models.CharField(max_length=255)
     description = models.TextField()
     price = models.DecimalField(
-        max_digits=10,
-        decimal_places=2,
-        validators=[MinValueValidator(0)]
+        max_digits=10, decimal_places=2, validators=[MinValueValidator(0)]
     )
-    image = models.ImageField(upload_to='services/covers/%Y/%m/', help_text="Main cover image")
+    image = models.ImageField(
+        upload_to="services/covers/%Y/%m/", help_text="Main cover image"
+    )
     is_active = models.BooleanField(default=True)
     slug = models.SlugField(unique=True, blank=True)
 
     # Reverse generic relation shortcut: enables 'service.gallery.all()' everywhere
     gallery = GenericRelation(ServiceImage)
-    reviews = GenericRelation('order.Review', related_name='services')
+    reviews = GenericRelation("order.Review", related_name="services")
     # Attach the optimized lookup manager to all concrete subclasses
     objects = ServiceManager()
 
@@ -78,6 +94,7 @@ class BaseService(models.Model):
 
 
 # --- SPECIFIC CONCRETE SERVICE MODELS ---
+
 
 class Expedition(BaseService):
     specialization = models.CharField(max_length=255)
@@ -99,7 +116,9 @@ class Restaurant(BaseService):
 
 class Fleet(BaseService):
     vehicle_type = models.CharField(max_length=100)
-    transmission = models.CharField(max_length=50, choices=[('Automatic', 'Automatic'), ('Manual', 'Manual')])
+    transmission = models.CharField(
+        max_length=50, choices=[("Automatic", "Automatic"), ("Manual", "Manual")]
+    )
     engine = models.CharField(max_length=100)
     features = models.CharField(max_length=255)
 

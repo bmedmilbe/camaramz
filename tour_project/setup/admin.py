@@ -6,5 +6,5 @@ from . import models
 
 @admin.register(models.UserTokens)
 class UserTokensAdmin(admin.ModelAdmin):
-    list_display = ['email']
+    list_display = ["email"]
     # search_fields = ['title']

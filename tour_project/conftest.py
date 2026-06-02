@@ -1,8 +1,8 @@
 # conftest.py
 import pytest
-from django.conf import settings
 from django.db import connection
-from django_tenants.utils import get_tenant_model, get_tenant_domain_model
+from django_tenants.utils import get_tenant_domain_model, get_tenant_model
+
 from teladoshi import models
 
 
@@ -29,21 +29,19 @@ def tenant_environment(db):
     # 1. Create the public tenant if it doesn't exist in the test DB
     public_tenant, created = TenantModel.objects.get_or_create(
         schema_name="public",
-        defaults={"schema_name": "public"}  # Add other required fields here if needed
+        defaults={"schema_name": "public"},  # Add other required fields here if needed
     )
 
     # 2. Create your test tenant
     test_tenant, created = TenantModel.objects.get_or_create(
         schema_name="test",
-        defaults={"schema_name": "test"}  # Add other required fields here
+        defaults={"schema_name": "test"},  # Add other required fields here
     )
 
     # 3. Create the domain for routing
     if created:
         DomainModel.objects.create(
-            domain="test.testserver",
-            tenant=test_tenant,
-            is_primary=True
+            domain="test.testserver", tenant=test_tenant, is_primary=True
         )
 
     # 4. Switch connection context to the test tenant schema
@@ -63,16 +61,17 @@ def new_vendor(client):
         is_verified=True,
         contact_email="operations@wanderlust.com",
         contact_phone="+1-888-555-0123",
-        logo="vendors/wanderlust-logo.jpg"
+        logo="vendors/wanderlust-logo.jpg",
     ):
         vendor = models.Vendor(
             company_name=company_name,
             is_verified=is_verified,
             contact_email=contact_email,
             contact_phone=contact_phone,
-            logo=logo
+            logo=logo,
         )
         return vendor
+
     return _new_vendor
 
 
@@ -87,7 +86,7 @@ def new_expedition(client, new_vendor):
         is_active=True,
         specialization="Amazon Rainforest Wildlife",
         badge_tags="Wildlife, Photography, Conservation, Adventure, Eco-Tourism",
-        mastery_text="Lead by certified naturalists with 15+ years of Amazon exploration experience and conservation credentials"
+        mastery_text="Lead by certified naturalists with 15+ years of Amazon exploration experience and conservation credentials",
     ):
         vendor = new_vendor()
         vendor.save()
@@ -100,9 +99,10 @@ def new_expedition(client, new_vendor):
             is_active=is_active,
             specialization=specialization,
             badge_tags=badge_tags,
-            mastery_text=mastery_text
+            mastery_text=mastery_text,
         )
         return expedition
+
     return _new_expedition
 
 
@@ -117,7 +117,7 @@ def new_stay(client, new_vendor):
         is_active=True,
         category="Luxury Villa",
         location_detail="Amazon Rainforest",
-        amenities="Swimming Pool, WiFi, Restaurant"
+        amenities="Swimming Pool, WiFi, Restaurant",
     ):
         vendor = new_vendor()
         vendor.save()
@@ -130,9 +130,10 @@ def new_stay(client, new_vendor):
             is_active=is_active,
             category=category,
             location_detail=location_detail,
-            amenities=amenities
+            amenities=amenities,
         )
         return stay
+
     return _new_stay
 
 
@@ -148,7 +149,7 @@ def new_fleet(client, new_vendor):
         vehicle_type="SUV",
         transmission="Automatic",
         engine="V6 Diesel",
-        features="4WD, GPS, Roof Rack"
+        features="4WD, GPS, Roof Rack",
     ):
         vendor = new_vendor()
         vendor.save()
@@ -162,9 +163,10 @@ def new_fleet(client, new_vendor):
             vehicle_type=vehicle_type,
             transmission=transmission,
             engine=engine,
-            features=features
+            features=features,
         )
         return fleet
+
     return _new_fleet
 
 
@@ -179,7 +181,7 @@ def new_restaurant(client, new_vendor):
         is_active=True,
         subtitle="Culinary Excellence",
         location="Central Park",
-        opening_hours="09:00-22:00"
+        opening_hours="09:00-22:00",
     ):
         vendor = new_vendor()
         vendor.save()
@@ -192,9 +194,10 @@ def new_restaurant(client, new_vendor):
             is_active=is_active,
             subtitle=subtitle,
             location=location,
-            opening_hours=opening_hours
+            opening_hours=opening_hours,
         )
         return restaurant
+
     return _new_restaurant
 
 
@@ -208,7 +211,7 @@ def new_place(client, new_vendor):
         image="place.jpg",
         is_active=True,
         access_type="Free Access",
-        coordinates="43.0896,-79.0849"
+        coordinates="43.0896,-79.0849",
     ):
         vendor = new_vendor()
         vendor.save()
@@ -220,9 +223,10 @@ def new_place(client, new_vendor):
             image=image,
             is_active=is_active,
             access_type=access_type,
-            coordinates=coordinates
+            coordinates=coordinates,
         )
         return place
+
     return _new_place
 
 
@@ -237,14 +241,10 @@ def new_stopover(client, new_vendor):
         is_active=True,
         arrival_city="Lisbon",
         pricing_guide_json=None,
-        transfer_details="Airport to city center transfer included"
+        transfer_details="Airport to city center transfer included",
     ):
         if pricing_guide_json is None:
-            pricing_guide_json = {
-                "single": 25.00,
-                "couple": 40.00,
-                "group": 100.00
-            }
+            pricing_guide_json = {"single": 25.00, "couple": 40.00, "group": 100.00}
         vendor = new_vendor()
         vendor.save()
         stopover = models.Stopover(
@@ -256,9 +256,10 @@ def new_stopover(client, new_vendor):
             is_active=is_active,
             arrival_city=arrival_city,
             pricing_guide_json=pricing_guide_json,
-            transfer_details=transfer_details
+            transfer_details=transfer_details,
         )
         return stopover
+
     return _new_stopover
 
 
@@ -267,14 +268,13 @@ def new_stopover(client, new_vendor):
 def new_service_image(client, new_expedition):
     def _new_service_image(
         image="services/gallery/2026/06/jungle_gallery.jpg",
-        alt_text="Scenic canopy view of Amazon rainforest"
+        alt_text="Scenic canopy view of Amazon rainforest",
     ):
         expedition = new_expedition()
         expedition.save()
         service_image = models.ServiceImage(
-            image=image,
-            alt_text=alt_text,
-            content_object=expedition
+            image=image, alt_text=alt_text, content_object=expedition
         )
         return service_image
+
     return _new_service_image

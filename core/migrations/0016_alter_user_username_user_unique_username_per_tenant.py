@@ -4,20 +4,21 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('auth', '0012_alter_user_first_name_max_length'),
-        ('core', '0015_alter_user_options_remove_user_backstaff_and_more'),
+        ("auth", "0012_alter_user_first_name_max_length"),
+        ("core", "0015_alter_user_options_remove_user_backstaff_and_more"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='user',
-            name='username',
+            model_name="user",
+            name="username",
             field=models.CharField(max_length=150),
         ),
         migrations.AddConstraint(
-            model_name='user',
-            constraint=models.UniqueConstraint(fields=('username', 'tenant'), name='unique_username_per_tenant'),
+            model_name="user",
+            constraint=models.UniqueConstraint(
+                fields=("username", "tenant"), name="unique_username_per_tenant"
+            ),
         ),
     ]

@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0005_delete_usertokens'),
+        ("core", "0005_delete_usertokens"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='user',
-            name='parthner',
+            model_name="user",
+            name="parthner",
             field=models.IntegerField(default=1),
         ),
     ]

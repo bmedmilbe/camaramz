@@ -1,12 +1,14 @@
 from rest_framework_nested import routers
+
 from . import views  # CustomersViewSet, OrdersViewSet, OrderItemsViewSet
-from django.urls import path
 
 router = routers.DefaultRouter()
 
 
 router.register("email_reset", views.PasswordViewSet, basename="password")
-router.register("reset_password_confirm", views.PasswordConfirmViewSet, basename="password_confirm")
+router.register(
+    "reset_password_confirm", views.PasswordConfirmViewSet, basename="password_confirm"
+)
 
 
 # customers_router.register(r"parcels", views.ParcelsViewSet, basename="customer-parcels")
@@ -15,7 +17,6 @@ router.register("reset_password_confirm", views.PasswordConfirmViewSet, basename
 
 urlpatterns = (
     router.urls
-
     # + titles_router.urls
     # + sub_collection_router.urls
     # + shop_router.urls

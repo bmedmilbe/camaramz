@@ -4,20 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('teladoshi', '0003_remove_serviceimage_expedition_and_more'),
+        ("teladoshi", "0003_remove_serviceimage_expedition_and_more"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='vendor',
-            name='contact_phone',
+            model_name="vendor",
+            name="contact_phone",
             field=models.CharField(blank=True, max_length=20, null=True),
         ),
         migrations.AlterField(
-            model_name='vendor',
-            name='contact_email',
+            model_name="vendor",
+            name="contact_email",
             field=models.EmailField(max_length=254),
         ),
     ]

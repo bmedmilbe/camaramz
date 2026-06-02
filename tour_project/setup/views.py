@@ -1,31 +1,17 @@
-from django.shortcuts import render
-from .models import UserTokens
-from rest_framework.response import Response
-from rest_framework.decorators import api_view
-from rest_framework.views import APIView
-from django.core.mail import send_mail, mail_admins, BadHeaderError, EmailMessage
-from templated_mail.mail import BaseEmailMessage
-import requests
-from rest_framework.mixins import ListModelMixin, RetrieveModelMixin, UpdateModelMixin, DestroyModelMixin, CreateModelMixin
-
-import json
-from pprint import pprint
 # Create your views here.
 import logging
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework.decorators import action, api_view
-from rest_framework.response import Response
-from rest_framework import serializers, status
-from .serializers import SendEmailResetSerializer, PasswordResetConfirmRetypeSerializer
-from rest_framework.viewsets import ModelViewSet, GenericViewSet
+
+from rest_framework.mixins import CreateModelMixin
+from rest_framework.viewsets import GenericViewSet
+
+from .models import UserTokens
+from .serializers import PasswordResetConfirmRetypeSerializer, SendEmailResetSerializer
 
 logger = logging.getLogger(__name__)
 
 
-
 class PasswordConfirmViewSet(CreateModelMixin, GenericViewSet):
-    http_method_name = ['post']
+    http_method_name = ["post"]
     queryset = UserTokens.objects.all()
 
     serializer_class = PasswordResetConfirmRetypeSerializer
@@ -39,7 +25,7 @@ class PasswordConfirmViewSet(CreateModelMixin, GenericViewSet):
 
 
 class PasswordViewSet(CreateModelMixin, GenericViewSet):
-    http_method_name = ['post']
+    http_method_name = ["post"]
     queryset = UserTokens.objects.all()
 
     serializer_class = SendEmailResetSerializer
@@ -51,7 +37,6 @@ class PasswordViewSet(CreateModelMixin, GenericViewSet):
     #         # if serializer.is_valid():
     #         #     return SendEmailResetSerializer
 
-    
     # @action(detail=False, methods=["POST"])
     # def email_reset(self, request, *args, **kwargs):
     #     pathner = kwargs.get('pathner', None)
@@ -59,12 +44,10 @@ class PasswordViewSet(CreateModelMixin, GenericViewSet):
     #         serializer = SendEmailResetSerializer(data=request.data)
     #         if not serializer.is_valid():
     #             raise serializers.ValidationError({"email": "Email not valid"})
-            
+
     #         serializer.save()
     #         return Response(status=status.HTTP_204_NO_CONTENT)
-        
-    
-                
+
     # @action(detail=False, methods=["POST"])
     # def email_reset(self, request, *args, **kwargs):
     #     if request.method == "POST":
@@ -110,4 +93,3 @@ class PasswordViewSet(CreateModelMixin, GenericViewSet):
     #             status=status.HTTP_201_CREATED,
     #         )
     #     return Response(status=status.HTTP_400_BAD_REQUEST)
-    

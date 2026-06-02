@@ -4,13 +4,12 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0004_alter_usertokens_email'),
+        ("core", "0004_alter_usertokens_email"),
     ]
 
     operations = [
         migrations.DeleteModel(
-            name='UserTokens',
+            name="UserTokens",
         ),
     ]
