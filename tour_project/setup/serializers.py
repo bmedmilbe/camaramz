@@ -8,10 +8,6 @@ from django.core.mail import get_connection, send_mail
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from djoser.serializers import (
-    # SendEmailResetSerializer,
-    PasswordResetConfirmRetypeSerializer,
-    SetPasswordRetypeSerializer,
-    SetUsernameSerializer,
     UserCreateSerializer,
     UserSerializer,
 )
@@ -113,9 +109,16 @@ class SendEmailResetSerializer(ModelSerializer):
         reset_instance = UserTokens.objects.create(email=email, token=uuid.uuid4())
         parthner = validated_data["parthner"]
         auth = "auth/" if parthner == "CMZ" else ""
-        website = f"{settings.EMAILS[validated_data['parthner']]['WEBSITE']}{auth}reset-password/uid/{reset_instance.token}"
+        website = (
+                f"{settings.EMAILS[validated_data['parthner']]['WEBSITE']}{auth}"
+                f"reset-password/uid/{reset_instance.token}"
+            )
+
         if parthner == "CECAB":
-            website = f"{settings.EMAILS[validated_data['parthner']]['WEBSITE']}reset/password/?token={reset_instance.token}"
+                website = (
+                    f"{settings.EMAILS[validated_data['parthner']]['WEBSITE']}"
+                    f"reset/password/?token={reset_instance.token}"
+                )
 
         convert_to_html_content = render_to_string(
             template_name="emails/email_restore.html",
@@ -139,51 +142,22 @@ class SendEmailResetSerializer(ModelSerializer):
 
         # Send an email using the custom connection
         send_mail(
-            subject="Restaurar a conta",
-            message=plain_message,
-            from_email=f'"{settings.EMAILS[validated_data["parthner"]]["TITLE"]}" <{settings.EMAILS[validated_data["parthner"]]["EMAIL"]}>',
-            recipient_list=[email],
-            html_message=convert_to_html_content,
-            fail_silently=True,  # Optional
-            connection=connection,
-        )
+    subject="Restaurar a conta",
+    message=plain_message,
+    from_email=(
+        f'{settings.EMAILS[validated_data["parthner"]]["TITLE"]} '
+        f'<{settings.EMAILS[validated_data["parthner"]]["EMAIL"]}>'
+    ),
+    recipient_list=[email],
+    html_message=convert_to_html_content,
+    fail_silently=True,
+    connection=connection,
+)
+
 
         return validated_data
 
 
-class PasswordResetConfirmRetypeSerializer(ModelSerializer):
-    uid = serializers.CharField()
-    token = serializers.UUIDField()
-    new_password = serializers.CharField()
-    re_new_password = serializers.CharField()
-
-    class Meta:
-        model = UserTokens
-        fields = ["uid", "token", "new_password", "re_new_password"]
-
-    def create(self, validated_data):
-
-        if validated_data["new_password"] != validated_data["re_new_password"]:
-            raise serializers.ValidationError({"password": "Password not equal"})
-
-        # email = validated_data['email']
-
-        user_token = UserTokens.objects.filter(token=validated_data["token"])
-        if user_token.exists():
-            ct = ContentType.objects.get_for_id(48)
-            user = ct.model_class()
-            user = user.objects.get(email=user_token.first().email)
-            # user = User.objects.get(email=user_token.first().email)
-            user.set_password(
-                validated_data["re_new_password"]
-            )  # Replace with the desired new password
-            user.save()
-            user_token.delete()
-        else:
-            raise serializers.ValidationError({"password": "Token not valid"})
-        # reset_instance = UserTokens.objects.create(email=email)
-
-        return {"uid": "", "token": "", "new_password": "", "re_new_password": ""}
 
 
 class SetPasswordRetypeSerializer(ModelSerializer):

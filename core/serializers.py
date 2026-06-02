@@ -1,4 +1,3 @@
-from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from djoser.serializers import (
     PasswordResetConfirmRetypeSerializer,
@@ -11,8 +10,6 @@ from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import User
-
-User = get_user_model()
 
 
 class UserCreateSerializer(UserCreateSerializer):
@@ -71,7 +68,8 @@ class UserCreateSerializer(UserCreateSerializer):
                 raise serializers.ValidationError(
                     {
                         "phone": [
-                            "An user with this phone number already exists in this tenant."
+                            "An user with this phone number\
+                                  already exists in this tenant."
                         ]
                     }
                 )

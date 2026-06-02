@@ -69,18 +69,21 @@ class ProxyPrefixMiddleware:
         prefix = request.META.get("HTTP_X_FORWARDED_PREFIX")
 
         if prefix:
-            # Inform Django about the prefix context for accurate URL reversing
+            # Inform Django about the prefix context for \
+            # accurate URL reversing
             from django.urls import set_script_prefix
 
             set_script_prefix(prefix)
 
-            # Strip the upstream prefix from request paths to allow core URL pattern matching
+            # Strip the upstream prefix from request paths to \
+            # allow core URL pattern matching
             if request.path.startswith(prefix):
                 request.path = request.path[len(prefix) :]
             if request.path_info.startswith(prefix):
                 request.path_info = request.path_info[len(prefix) :]
 
-            # Guarantee that empty paths default to a single slash to prevent routing failures
+            # Guarantee that empty paths default to \
+            # a single slash to prevent routing failures
             if not request.path.startswith("/"):
                 request.path = "/" + request.path
             if not request.path_info.startswith("/"):
@@ -171,7 +174,9 @@ class TenantMiddleware:
         else:
             # SECURITY BLOCK
             logger.warning(
-                f"Access Denied: Unmapped tenant route for Host '{host}' / X-Tenant '{request.META.get('HTTP_X_TENANT')}'"
+                f"Access Denied: Unmapped tenant \
+                    route for Host '{host}' / X-Tenant \
+                        '{request.META.get('HTTP_X_TENANT')}'"
             )
             raise Http404("Tenant not found or access unauthorized.")
 

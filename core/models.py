@@ -36,7 +36,8 @@ class User(AbstractUser):
         ]
 
     def __str__(self) -> str:
-        return f"{self.first_name} {self.last_name}  {self.email or self.phone} ({self.tenant})"
+        return f"{self.first_name} {self.last_name} \
+              {self.email or self.phone} ({self.tenant})"
 
 
 class Tenant(models.Model):

@@ -80,13 +80,15 @@ def new_vendor(client):
 def new_expedition(client, new_vendor):
     def _new_expedition(
         name="Jungle Canopy Expedition",
-        description="Immersive guided expedition through pristine Amazon rainforest with expert naturalists and wildlife photographers",
+        description="Immersive guided expedition through pristine Amazon \
+            rainforest with expert naturalists and wildlife photographers",
         price=299.99,
         image="services/covers/jungle_canopy_2026_06.jpg",
         is_active=True,
         specialization="Amazon Rainforest Wildlife",
         badge_tags="Wildlife, Photography, Conservation, Adventure, Eco-Tourism",
-        mastery_text="Lead by certified naturalists with 15+ years of Amazon exploration experience and conservation credentials",
+        mastery_text="Lead by certified naturalists with 15+ years of Amazon \
+            exploration experience and conservation credentials",
     ):
         vendor = new_vendor()
         vendor.save()

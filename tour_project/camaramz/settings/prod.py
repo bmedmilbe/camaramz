@@ -2,7 +2,7 @@ import os
 
 import dj_database_url
 
-from .common import *
+from .common import *  # noqa: F403
 
 # --- CORE SETTINGS ---
 DEBUG = True
@@ -10,7 +10,10 @@ DEBUG = True
 SECRET_KEY = os.environ.get("SECRET_KEY", "temporary-secret-key-for-build")
 ALLOWED_HOSTS = [
     "teladoshi.com",  # Added explicitly
-    ".teladoshi.com",  # Allows cecab.teladoshi.com, cmz.teladoshi.com, etc. ".railway.app", ".up.railway.app",
+    ".teladoshi.com",
+    # Allows cecab.teladoshi.com, cmz.
+    # teladoshi.com,
+    # etc. ".railway.app", ".up.railway.app",
     ".railway.app",
     ".up.railway.app",
     "xmambos.com",

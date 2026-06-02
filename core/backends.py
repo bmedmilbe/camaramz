@@ -9,13 +9,15 @@ User = get_user_model()
 
 class TenantEmailOrPhoneBackend(ModelBackend):
     def authenticate(self, request, username=None, password=None, **kwargs):
-        # 1. FIX: Djoser often passes 'email' as a keyword argument instead of 'username'.
+        # 1. FIX: Djoser often passes 'email' as a keyword argument \
+        # instead of 'username'.
         # We consolidate both into a single 'identifier' variable.
         identifier = username or kwargs.get("email")
         if identifier is None:
             return None
 
-        # 2. ADMIN BYPASS: Allow superusers to access /admin/ without X-Tenant-ID header
+        # 2. ADMIN BYPASS: Allow superusers to access /admin/ without \
+        # X-Tenant-ID header
         if request and request.path.startswith("/admin/"):
             try:
                 # Check for superuser by email or username

@@ -36,7 +36,8 @@ class ServiceImage(models.Model):
 
 
 class ServiceManager(models.Manager):
-    """Unified manager that automatically handles vendor lookups and prefetches galleries."""
+    """Unified manager that automatically handles vendor \
+    lookups and prefetches galleries. """
 
     def get_queryset(self):
         return (

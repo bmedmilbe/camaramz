@@ -117,7 +117,8 @@ class CartViewSet(viewsets.ModelViewSet):
 
         return Response(
             {
-                "status": "Request submitted. Awaiting offline partner verification text."
+                "status": "Request submitted. Awaiting offline \
+                    partner verification text."
             },
             status=status.HTTP_202_ACCEPTED,
         )
@@ -164,7 +165,8 @@ class AndroidGatewayViewSet(viewsets.ViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Parse text body components (First word = 8-character code snippet, second word = intent selection)
+        # Parse text body components (First word = 8-character code snippet,\
+        #  second word = intent selection)
         parts = incoming_text.split()
         if len(parts) < 2:
             return Response(
@@ -175,7 +177,8 @@ class AndroidGatewayViewSet(viewsets.ViewSet):
         sms_code_snippet = parts[0].lower()
         decision_intent = parts[1].upper()
 
-        # Find the matching booking entry using the session token signature prefix match lookups
+        # Find the matching booking entry using the session token \
+        # signature prefix match lookups
         booking = Booking.objects.filter(
             sms_session_id__startswith=sms_code_snippet
         ).first()
@@ -201,14 +204,16 @@ class AndroidGatewayViewSet(viewsets.ViewSet):
             return Response({"message": "Booking rejected and cancelled successfully."})
 
     def _trigger_revolut_generation_flow(self, booking):
-        """Executes Revolut API request integrations and dispatches transactional emails."""
+        """Executes Revolut API request integrations and dispatches \
+            transactional emails."""
         # Calculate dynamic cost totals
         total_invoice_balance = Decimal("0.00")
         for item in booking.items.all():
             service = item.content_type.model_class().objects.get(id=item.object_id)
             total_invoice_balance += service.price * item.days * item.people
 
-        # Connect out directly to the active Revolut Merchant API Endpoint configurations
+        # Connect out directly to the active Revolut Merchant API Endpoint
+        # configurations
         revolut_headers = {
             "Authorization": f"Bearer {settings.REVOLUT_SECRET_API_KEY}",
             "Content-Type": "application/json",
@@ -248,10 +253,13 @@ class AndroidGatewayViewSet(viewsets.ViewSet):
                     status=Payment.PaymentStatus.PENDING,
                 )
 
-                # Send email notification out to the client profile registry mapping hooks
+                # Send email notification out to the client profile registry
+                # mapping hooks
                 send_mail(
-                    subject="Your TelaDoshi booking request is confirmed! Secure checkout inside.",
-                    message=f"Hi! Your provider has accepted your reservation details. Complete checkout secure routing links here: {checkout_hosted_url}",
+                    subject="Your TelaDoshi booking request is confirmed! " \
+                    "Secure checkout inside.",
+                    message=f"Hi! Your provider has accepted your reservation details. \
+                    Complete checkout secure routing links here: {checkout_hosted_url}",
                     from_email=settings.DEFAULT_FROM_EMAIL,
                     recipient_list=[booking.customer.email],
                     fail_silently=False,

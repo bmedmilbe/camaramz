@@ -11,8 +11,6 @@ router.register(
 )
 
 
-# customers_router.register(r"parcels", views.ParcelsViewSet, basename="customer-parcels")
-# customers_router.register(r"fligths", views.FligthsViewSet, basename="customer-fligths")
 
 
 urlpatterns = (
@@ -29,5 +27,7 @@ urlpatterns = (
 
 # /domain/ <- Domains list
 # /domain/{pk}/ <- One domain, from {pk}
-# /domain/{domain_pk}/nameservers/ <- Nameservers of domain from {domain_pk}
-# /domain/{domain_pk}/nameservers/{pk} <- Specific nameserver from {pk}, of domain from {domain_pk}
+# /domain/{domain_pk}/nameservers/ <- Nameservers \
+# of domain from {domain_pk}
+# /domain/{domain_pk}/nameservers/{pk} <- Specific nameserver from {pk},
+# of domain from {domain_pk}

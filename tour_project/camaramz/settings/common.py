@@ -4,8 +4,6 @@ import sys
 from datetime import timedelta
 from pathlib import Path
 
-from django.utils.translation import gettext_lazy as _
-
 # --- PATHS ---
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -104,7 +102,7 @@ MIDDLEWARE = [
 INTERNAL_IPS = [
     "127.0.0.1",
 ]
-hostname, _, ips = socket.gethostbyname_ex(socket.gethostname())
+hostname, non_use, ips = socket.gethostbyname_ex(socket.gethostname())
 INTERNAL_IPS += [ip[:-1] + "1" for ip in ips]
 
 # --- TEMPLATES ---
@@ -128,7 +126,8 @@ TEMPLATES = [
 AUTH_USER_MODEL = "core.User"
 AUTH_PASSWORD_VALIDATORS = [
     {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+        "NAME": "django.contrib.auth.password_validation.\
+            dUserAttributeSimilarityValidator"
     },
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
@@ -171,7 +170,9 @@ STORAGES = {
         "BACKEND": "storages.backends.s3.S3Storage",  # User uploads -> S3
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",  # CSS/JS -> Local
+        "BACKEND": "whitenoise.storage.\
+            CompressedManifestStaticFilesStorage",
+        # CSS/JS -> Local
     },
 }
 
@@ -227,7 +228,8 @@ SPECTACULAR_SETTINGS = {
         "name": "Edmilbe Ramos",
         "email": "bm.edmilbe@gmail.com",
     },
-    # Garante que a documentação use o esquema de autenticação correto (ex: JWT ou Token)
+    # Garante que a documentação use o esquema de autenticação correto \
+    # (ex: JWT ou Token)
     "COMPONENT_SPLIT_PATCH": True,
     "COMPONENT_SPLIT_COMMAND": True,
 }
@@ -237,7 +239,8 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "Government Multi-Tenant Kernel API",
     "DESCRIPTION": (
         "Centralized Backend Engine for Municipal Management and NGO Services. "
-        "Analytical & Automation Workflows with JWT Authentication and Tenant isolation."
+        "Analytical & Automation Workflows with JWT Authentication and \
+            Tenant isolation."
     ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -277,7 +280,8 @@ DJOSER = {
         "set_password_retype": "core.serializers.SetPasswordRetypeSerializer",
         "set_username": "core.serializers.SetUsernameSerializer",
         "password_reset": "core.serializers.SendEmailResetSerializer",
-        "password_reset_confirm_retype": "core.serializers.PasswordResetConfirmRetypeSerializer",
+        "password_reset_confirm_retype": "core.serializers.\
+            PasswordResetConfirmRetypeSerializer",
     },
 }
 

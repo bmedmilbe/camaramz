@@ -1,10 +1,12 @@
 # urls.py
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-
-from tour_project.teladoshi.views import ExpeditionViewSet, FleetViewSet, \
-    RestaurantViewSet, StayViewSet
-
+from tour_project.teladoshi.views import (
+    ExpeditionViewSet,
+    FleetViewSet,
+    RestaurantViewSet,
+    StayViewSet,
+)
 
 router = DefaultRouter()
 router.register(r"expeditions", ExpeditionViewSet)
