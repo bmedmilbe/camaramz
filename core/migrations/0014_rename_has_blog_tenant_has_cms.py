@@ -4,15 +4,14 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0013_tenant'),
+        ("core", "0013_tenant"),
     ]
 
     operations = [
         migrations.RenameField(
-            model_name='tenant',
-            old_name='has_blog',
-            new_name='has_cms',
+            model_name="tenant",
+            old_name="has_blog",
+            new_name="has_cms",
         ),
     ]

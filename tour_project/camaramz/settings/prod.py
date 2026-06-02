@@ -1,18 +1,25 @@
 import os
+
 import dj_database_url
-from .common import *
+
+from .common import *  # noqa: F403
 
 # --- CORE SETTINGS ---
 DEBUG = True
 # Use .get() with a fallback to prevent crashes during the Docker build phase
 SECRET_KEY = os.environ.get("SECRET_KEY", "temporary-secret-key-for-build")
-ALLOWED_HOSTS = ["teladoshi.com",      # Added explicitly
-                 ".teladoshi.com",     # Allows cecab.teladoshi.com, cmz.teladoshi.com, etc. ".railway.app", ".up.railway.app",
-                 ".railway.app",
-                 ".up.railway.app", "xmambos.com", ".xmambos.com",
-                 "tour-production.up.railway.app",
-
-                 ]
+ALLOWED_HOSTS = [
+    "teladoshi.com",  # Added explicitly
+    ".teladoshi.com",
+    # Allows cecab.teladoshi.com, cmz.
+    # teladoshi.com,
+    # etc. ".railway.app", ".up.railway.app",
+    ".railway.app",
+    ".up.railway.app",
+    "xmambos.com",
+    ".xmambos.com",
+    "tour-production.up.railway.app",
+]
 
 # --- CORS & CSRF CONFIGURATION ---
 CORS_ALLOW_ALL_ORIGINS = False
@@ -24,7 +31,6 @@ CORS_ALLOWED_ORIGINS = [
     "https://www.cecab.st",
     "https://cecabnext.vercel.app",
     "https://kandja.vercel.app",
-
 ]
 
 CORS_ALLOWED_ORIGIN_REGEXES = [
@@ -43,24 +49,18 @@ CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS + [
     "https://www.teladoshi.com",
     "https://teladoshi.com",
     "https://*.teladoshi.com",
-
 ]
 
 # HTTPS Security Headers
 CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SAMESITE = 'None'
-SESSION_COOKIE_SAMESITE = 'None'
+CSRF_COOKIE_SAMESITE = "None"
+SESSION_COOKIE_SAMESITE = "None"
 SECURE_SSL_REDIRECT = False
 CORS_ALLOW_CREDENTIALS = True
 # --- DATABASE ---
-DATABASES = {
-    "default": dj_database_url.config(
-        conn_max_age=600,
-        ssl_require=True
-    )
-}
-DATABASES['default']['ENGINE'] = 'django_tenants.postgresql_backend'
+DATABASES = {"default": dj_database_url.config(conn_max_age=600, ssl_require=True)}
+DATABASES["default"]["ENGINE"] = "django_tenants.postgresql_backend"
 
 # --- AWS STORAGE ---
 AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID", "")

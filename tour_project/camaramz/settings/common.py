@@ -1,9 +1,8 @@
 import os
-import sys
-from pathlib import Path
-from datetime import timedelta
 import socket
-from django.utils.translation import gettext_lazy as _
+import sys
+from datetime import timedelta
+from pathlib import Path
 
 # --- PATHS ---
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -18,17 +17,13 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 APPEND_SLASH = False
 
 # --- APPS ---
-INSTALLED_APPS = [
-
-]
+INSTALLED_APPS = []
 
 SHARED_APPS = (
-    'modeltranslation',
-    'django_tenants',  # mandatory
-    'core',  # you must list the app where your tenant model resides in
-
-    'django.contrib.contenttypes',
-
+    "modeltranslation",
+    "django_tenants",  # mandatory
+    "core",  # you must list the app where your tenant model resides in
+    "django.contrib.contenttypes",
     # everything below here is optional
     "django.contrib.admin",
     "django.contrib.auth",
@@ -47,17 +42,16 @@ SHARED_APPS = (
 )
 
 LANGUAGES = (
-    ('pt', 'Portuguese'),
-    ('en', 'English'),
+    ("pt", "Portuguese"),
+    ("en", "English"),
 )
 
 # 3. Choose the fallback language if a specific translation doesn't exist
-MODELTRANSLATION_DEFAULT_LANGUAGE = 'pt'
-MODELTRANSLATION_FALLBACK_LANGUAGES = ('pt', 'en')
+MODELTRANSLATION_DEFAULT_LANGUAGE = "pt"
+MODELTRANSLATION_FALLBACK_LANGUAGES = ("pt", "en")
 
 TENANT_APPS = (
     # your tenant-specific apps
-
     "teladoshi",
     "order",
 )
@@ -65,7 +59,9 @@ TENANT_APPS = (
 CLIENT_APPS_MODEL = "core.ClientApp"
 
 
-INSTALLED_APPS = list(SHARED_APPS) + [app for app in TENANT_APPS if app not in SHARED_APPS]
+INSTALLED_APPS = list(SHARED_APPS) + [
+    app for app in TENANT_APPS if app not in SHARED_APPS
+]
 
 
 # --- TENANT ---
@@ -85,11 +81,9 @@ MIDDLEWARE = [
     "core.middleware.URLPrintingMiddleware",
     "core.middleware.ProductionHostMiddleware",
     "core.middleware.ProxyPrefixMiddleware",
-
     # 2. FIX: Replace your custom middleware with the official, thread-safe one
     "django_tenants.middleware.main.TenantMainMiddleware",
     "core.middleware.TenantMiddleware",
-
     # Remaining standard layers
     "debug_toolbar.middleware.DebugToolbarMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -108,7 +102,7 @@ MIDDLEWARE = [
 INTERNAL_IPS = [
     "127.0.0.1",
 ]
-hostname, _, ips = socket.gethostbyname_ex(socket.gethostname())
+hostname, non_use, ips = socket.gethostbyname_ex(socket.gethostname())
 INTERNAL_IPS += [ip[:-1] + "1" for ip in ips]
 
 # --- TEMPLATES ---
@@ -119,7 +113,7 @@ TEMPLATES = [
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
-                'django.template.context_processors.request',
+                "django.template.context_processors.request",
                 "django.template.context_processors.debug",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
@@ -131,7 +125,10 @@ TEMPLATES = [
 # --- AUTHENTICATION & USER ---
 AUTH_USER_MODEL = "core.User"
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation."
+        "UserAttributeSimilarityValidator"
+    },
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
@@ -139,12 +136,10 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 AUTHENTICATION_BACKENDS = [
-    'core.backends.TenantEmailOrPhoneBackend',
+    "core.backends.TenantEmailOrPhoneBackend",
 ]
 
-DATABASE_ROUTERS = (
-    'django_tenants.routers.TenantSyncRouter',
-)
+DATABASE_ROUTERS = ("django_tenants.routers.TenantSyncRouter",)
 
 # Tells Django to trust the X-Forwarded-Host header sent by Nginx
 USE_X_FORWARDED_HOST = True
@@ -175,7 +170,8 @@ STORAGES = {
         "BACKEND": "storages.backends.s3.S3Storage",  # User uploads -> S3
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",  # CSS/JS -> Local
+        "BACKEND": ("whitenoise.storage.CompressedManifestStaticFilesStorage"),
+        # CSS/JS -> Local
     },
 }
 
@@ -192,7 +188,7 @@ CORS_ALLOW_HEADERS = [
     "x-csrftoken",
     "x-requested-with",
     "credentials",
-    "x-tenant-id"
+    "x-tenant-id",
 ]
 
 CSRF_COOKIE_HTTPONLY = False
@@ -200,11 +196,11 @@ SESSION_COOKIE_SECURE = False
 
 # --- REST FRAMEWORK ---
 REST_FRAMEWORK = {
-    'DEFAULT_RENDERER_CLASSES': [
-        'rest_framework.renderers.JSONRenderer',
-        'rest_framework.renderers.BrowsableAPIRenderer',
+    "DEFAULT_RENDERER_CLASSES": [
+        "rest_framework.renderers.JSONRenderer",
+        "rest_framework.renderers.BrowsableAPIRenderer",
     ],
-    'DEFAULT_METADATA_CLASS': None,
+    "DEFAULT_METADATA_CLASS": None,
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
@@ -212,44 +208,46 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.AllowAny",
     ],
     "COERCE_DECIMAL_TO_STRING": False,
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
-    'PAGE_SIZE': 10,
-    'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
-    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
+    "PAGE_SIZE": 10,
+    "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'Government Multi-Tenant Kernel API',
-    'DESCRIPTION': (
-        'Centralized Backend Engine for Municipal Management and NGO Services. '
-        'Includes Analytical & Automation Workflows for document issuance (CMZ) '
-        'and supply chain transparency (CECAB). Featuring strict Tenant isolation '
-        'and Financial Ledger integrity.'
+    "TITLE": "Government Multi-Tenant Kernel API",
+    "DESCRIPTION": (
+        "Centralized Backend Engine for Municipal Management and NGO Services. "
+        "Includes Analytical & Automation Workflows for document issuance (CMZ) "
+        "and supply chain transparency (CECAB). Featuring strict Tenant isolation "
+        "and Financial Ledger integrity."
     ),
-    'VERSION': '1.0.0',
-    'SERVE_INCLUDE_SCHEMA': False,
-    'CONTACT': {
-        'name': 'Edmilbe Ramos',
-        'email': 'bm.edmilbe@gmail.com',
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "CONTACT": {
+        "name": "Edmilbe Ramos",
+        "email": "bm.edmilbe@gmail.com",
     },
-    # Garante que a documentação use o esquema de autenticação correto (ex: JWT ou Token)
-    'COMPONENT_SPLIT_PATCH': True,
-    'COMPONENT_SPLIT_COMMAND': True,
+    # Garante que a documentação use o esquema de autenticação correto \
+    # (ex: JWT ou Token)
+    "COMPONENT_SPLIT_PATCH": True,
+    "COMPONENT_SPLIT_COMMAND": True,
 }
 
 # Spectacular Settings atualizado para JWT
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'Government Multi-Tenant Kernel API',
-    'DESCRIPTION': (
-        'Centralized Backend Engine for Municipal Management and NGO Services. '
-        'Analytical & Automation Workflows with JWT Authentication and Tenant isolation.'
+    "TITLE": "Government Multi-Tenant Kernel API",
+    "DESCRIPTION": (
+        "Centralized Backend Engine for Municipal Management and NGO Services. "
+        "Analytical & Automation Workflows with JWT Authentication and \
+            Tenant isolation."
     ),
-    'VERSION': '1.0.0',
-    'SERVE_INCLUDE_SCHEMA': False,
-    'CONTACT': {
-        'name': 'Edmilbe Ramos',
-        'email': 'bm.edmilbe@gmail.com',
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "CONTACT": {
+        "name": "Edmilbe Ramos",
+        "email": "bm.edmilbe@gmail.com",
     },
-    'APPEND_COMPONENTS': {
+    "APPEND_COMPONENTS": {
         "securitySchemes": {
             "BearerAuth": {
                 "type": "http",
@@ -258,7 +256,7 @@ SPECTACULAR_SETTINGS = {
             }
         }
     },
-    'SECURITY': [
+    "SECURITY": [
         {
             "BearerAuth": [],
         }
@@ -271,8 +269,8 @@ DJOSER = {
     "PASSWORD_RESET_CONFIRM_URL": "auth/reset-password/{uid}/{token}",
     "PASSWORD_RESET_CONFIRM_RETYPE": True,
     "PASSWORD_RESET_SHOW_EMAIL_NOT_FOUND": True,
-    'LOGIN_FIELD': 'email',
-    'USER_ID_FIELD': 'id',
+    "LOGIN_FIELD": "email",
+    "USER_ID_FIELD": "id",
     "SERIALIZERS": {
         "user_create": "core.serializers.UserCreateSerializer",
         "user": "core.serializers.UserSerializer",
@@ -281,18 +279,17 @@ DJOSER = {
         "set_password_retype": "core.serializers.SetPasswordRetypeSerializer",
         "set_username": "core.serializers.SetUsernameSerializer",
         "password_reset": "core.serializers.SendEmailResetSerializer",
-        "password_reset_confirm_retype": "core.serializers.PasswordResetConfirmRetypeSerializer",
+        "password_reset_confirm_retype": (
+            "core.serializers.PasswordResetConfirmRetypeSerializer"
+        ),
     },
-
-
-
 }
 
 SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("JWT",),
     "ACCESS_TOKEN_LIFETIME": timedelta(days=1),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
-    "TOKEN_OBTAIN_PAIR_SERIALIZER": 'core.serializers.TenantTokenObtainPairSerializer',
+    "TOKEN_OBTAIN_PAIR_SERIALIZER": "core.serializers.TenantTokenObtainPairSerializer",
 }
 
 # --- EMAIL SETTINGS ---

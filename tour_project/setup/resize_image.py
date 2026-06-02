@@ -1,7 +1,9 @@
-from io import BytesIO
-from PIL import Image
-from django.core.files.uploadedfile import InMemoryUploadedFile
 import sys
+from io import BytesIO
+
+from django.core.files.uploadedfile import InMemoryUploadedFile
+from PIL import Image
+
 
 def resize_image(image, max_size=(800, 800)):  # Example max size
     img = Image.open(image)
@@ -11,7 +13,9 @@ def resize_image(image, max_size=(800, 800)):  # Example max size
 
     # Create a BytesIO object to hold the resized image data
     output = BytesIO()
-    img_format = img.format if img.format else 'JPEG' # Determine format or default to JPEG
+    img_format = (
+        img.format if img.format else "JPEG"
+    )  # Determine format or default to JPEG
     img.save(output, format=img_format, quality=90)  # Adjust quality as needed
     output.seek(0)  # Go back to the beginning of the file!
 
@@ -22,7 +26,7 @@ def resize_image(image, max_size=(800, 800)):  # Example max size
         image.name,  # Filename
         image.content_type,
         sys.getsizeof(output),
-        None
+        None,
     )
 
     return resized_image

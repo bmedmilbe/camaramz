@@ -1,6 +1,3 @@
-from pprint import pprint
-
-from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from djoser.serializers import (
     PasswordResetConfirmRetypeSerializer,
@@ -14,18 +11,25 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import User
 
-User = get_user_model()
-
 
 class UserCreateSerializer(UserCreateSerializer):
     class Meta(UserCreateSerializer.Meta):
         model = User
-        fields = ('id', 'username', 'email','first_name','last_name', 'phone', 'password', 'partner')
+        fields = (
+            "id",
+            "username",
+            "email",
+            "first_name",
+            "last_name",
+            "phone",
+            "password",
+            "partner",
+        )
         validators = []
 
     def validate(self, attrs):
-        request = self.context.get('request')
-        tenant = getattr(request, 'tenant', None)
+        request = self.context.get("request")
+        tenant = getattr(request, "tenant", None)
 
         if not tenant:
             raise serializers.ValidationError(
@@ -33,11 +37,13 @@ class UserCreateSerializer(UserCreateSerializer):
             )
 
         # 1. Extract values from the data
-        email = attrs.get('email')
-        phone = attrs.get('phone')
-        
-        if phone == '' or phone == None: attrs['phone'] = None
-        if email == '' or email == None: attrs['email'] = None
+        email = attrs.get("email")
+        phone = attrs.get("phone")
+
+        if phone == "" or phone is None:
+            attrs["phone"] = None
+        if email == "" or email is None:
+            attrs["email"] = None
 
         # 2. Logic: Require at least one (as requested previously)
         if not email and not phone:
@@ -49,22 +55,32 @@ class UserCreateSerializer(UserCreateSerializer):
         if email:
             if User.objects.filter(email=email, tenant=tenant).exists():
                 raise serializers.ValidationError(
-                    {"email": ["An user with this email already exists in this tenant."]}
+                    {
+                        "email": [
+                            "An user with this email already exists in this tenant."
+                        ]
+                    }
                 )
 
         # 4. Validate duplicated Phone per Tenant
         if phone:
             if User.objects.filter(phone=phone, tenant=tenant).exists():
                 raise serializers.ValidationError(
-                    {"phone": ["An user with this phone number already exists in this tenant."]}
+                    {
+                        "phone": [
+                            "An user with this phone number\
+                                  already exists in this tenant."
+                        ]
+                    }
                 )
 
-        attrs['tenant'] = tenant
+        attrs["tenant"] = tenant
         username_base = email if email else phone
-        attrs['username'] = f"{tenant.id}_{username_base}"
+        attrs["username"] = f"{tenant.id}_{username_base}"
 
         return super().validate(attrs)
-    
+
+
 class UserSerializer(UserSerializer):
     class Meta:
         model = User
@@ -77,14 +93,11 @@ class UserSerializer(UserSerializer):
         ]
 
 
-
-
-class PasswordResetConfirmRetypeSerializer( PasswordResetConfirmRetypeSerializer):
+class PasswordResetConfirmRetypeSerializer(PasswordResetConfirmRetypeSerializer):
     uid = serializers.CharField()
     token = serializers.UUIDField()
     new_password = serializers.CharField()
     re_new_password = serializers.CharField()
-
 
     class Meta:
         model = User
@@ -92,16 +105,18 @@ class PasswordResetConfirmRetypeSerializer( PasswordResetConfirmRetypeSerializer
 
     def create(self, validated_data):
 
-        if validated_data['new_password'] != validated_data['re_new_password']:
+        if validated_data["new_password"] != validated_data["re_new_password"]:
             serializers.ValidationError("Password not equal")
 
-        email = validated_data['email']
+        validated_data["email"]
         ct = ContentType.objects.get_for_id(50)
         UserTokens = ct.model_class()
-        users = UserTokens.objects.filter(token=validated_data['token'])
+        users = UserTokens.objects.filter(token=validated_data["token"])
         if users.exists:
             user = User.objects.get(email=users.first().email)
-            user.set_password(validated_data['re_new_password'])  # Replace with the desired new password
+            user.set_password(
+                validated_data["re_new_password"]
+            )  # Replace with the desired new password
             user.save()
             users.delete()
         # reset_instance = UserTokens.objects.create(email=email)
@@ -121,23 +136,22 @@ class SetUsernameSerializer(SetUsernameSerializer):
         fields = ["id", "new_email", "re_new_email", "current_password"]
 
 
-
 class TenantTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
-        request = self.context.get('request')
-        tenant = getattr(request, 'tenant', None)
+        request = self.context.get("request")
+        tenant = getattr(request, "tenant", None)
         if not tenant:
             raise serializers.ValidationError(
                 {"detail": "X-Tenant-ID header is missing or invalid."}
             )
 
         data = super().validate(attrs)
-        
+
         return data
-    
+
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
         # Add custom claims
-        token['tenant_id'] = user.tenant_id 
+        token["tenant_id"] = user.tenant_id
         return token
