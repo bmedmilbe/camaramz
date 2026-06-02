@@ -42,7 +42,8 @@ class Vendor(models.Model):
     """Ties marketplace entities back to a specific operator."""
     company_name = models.CharField(max_length=255)
     is_verified = models.BooleanField(default=False)
-    contact_email = models.EmailField(blank=True)
+    contact_email = models.EmailField()
+    contact_phone = models.CharField(max_length=20)
     logo = models.ImageField(upload_to='vendors/logos/', null=True, blank=True)
 
     def __str__(self):
