@@ -126,8 +126,8 @@ TEMPLATES = [
 AUTH_USER_MODEL = "core.User"
 AUTH_PASSWORD_VALIDATORS = [
     {
-        "NAME": "django.contrib.auth.password_validation.\
-            dUserAttributeSimilarityValidator"
+        "NAME": "django.contrib.auth.password_validation."
+        "UserAttributeSimilarityValidator"
     },
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
@@ -170,8 +170,8 @@ STORAGES = {
         "BACKEND": "storages.backends.s3.S3Storage",  # User uploads -> S3
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.\
-            CompressedManifestStaticFilesStorage",
+        "BACKEND": ("whitenoise.storage."
+            "CompressedManifestStaticFilesStorage"),
         # CSS/JS -> Local
     },
 }
@@ -280,8 +280,8 @@ DJOSER = {
         "set_password_retype": "core.serializers.SetPasswordRetypeSerializer",
         "set_username": "core.serializers.SetUsernameSerializer",
         "password_reset": "core.serializers.SendEmailResetSerializer",
-        "password_reset_confirm_retype": "core.serializers.\
-            PasswordResetConfirmRetypeSerializer",
+        "password_reset_confirm_retype": ("core.serializers."
+                                          "PasswordResetConfirmRetypeSerializer"),
     },
 }
 
