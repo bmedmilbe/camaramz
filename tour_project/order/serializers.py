@@ -24,7 +24,8 @@ class CartItemSerializer(
     GenericContentTypeSerializerMixin, serializers.ModelSerializer
 ):
     # Explicitly declared to guarantee DRF validation assigns it cleanly
-    model_type = serializers.CharField(write_only=True, help_text="e.g. 'expedition', 'stay'")
+    model_type = serializers.CharField(write_only=True,
+                                       help_text="e.g. 'expedition', 'stay'")
 
     class Meta:
         model = CartItem
@@ -114,7 +115,8 @@ class ReviewSerializer(GenericContentTypeSerializerMixin, serializers.ModelSeria
     """Handles product feedback loops tied cleanly to Customer models."""
 
     # Explicitly declare here to enforce standalone write-only behavior
-    model_type = serializers.CharField(write_only=True, help_text="e.g. 'expedition', 'stay'")
+    model_type = serializers.CharField(write_only=True,
+                                       help_text="e.g. 'expedition', 'stay'")
     customer_username = serializers.ReadOnlyField(source="customer.user.username")
 
     class Meta:

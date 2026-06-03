@@ -282,7 +282,9 @@ class BookingViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return Booking.objects.filter(customer=get_customer(self.request.user)).prefetch_related(
+        return Booking.objects.\
+            filter(customer=get_customer(self.request.user))\
+            .prefetch_related(
             "items__content_type"
         )
 

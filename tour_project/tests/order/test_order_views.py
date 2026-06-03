@@ -1,10 +1,13 @@
-from unittest.mock import MagicMock, patch
+
+from unittest.mock import MagicMock, patch # noqa: I001
 
 import pytest
+from core.models import Domain
 from django.apps import apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
+from django_tenants.utils import get_tenant_model
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -16,6 +19,7 @@ from order.models import (
     Review,
     SMSOutgoingQueue,
 )
+from order.serializers import ReviewSerializer
 
 User = get_user_model()
 ExpeditionModel = apps.get_model("teladoshi", "Expedition")
@@ -53,11 +57,10 @@ def api_client(tenant_client, auth_user):
 
 @pytest.mark.django_db
 def test_cart_add_item(monkeypatch, api_client, new_cart, new_vendor):
-    from core.models import Domain
-    from django_tenants.utils import get_tenant_model
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com",
+                                 tenant=test_tenant, is_primary=False)
 
     cart = new_cart()
     cart.save()
@@ -95,11 +98,10 @@ def test_cart_add_item(monkeypatch, api_client, new_cart, new_vendor):
 
 @pytest.mark.django_db
 def test_cart_checkout_empty(api_client, new_cart):
-    from core.models import Domain
-    from django_tenants.utils import get_tenant_model
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com",
+                                 tenant=test_tenant, is_primary=False)
 
     cart = new_cart()
     cart.save()
@@ -112,12 +114,16 @@ def test_cart_checkout_empty(api_client, new_cart):
 
 
 @pytest.mark.django_db
-def test_cart_checkout_success(api_client, auth_user, new_cart, new_cart_item, new_vendor):
-    from core.models import Domain
-    from django_tenants.utils import get_tenant_model
+def test_cart_checkout_success(api_client,
+                               auth_user,
+                               new_cart,
+                               new_cart_item,
+                               new_vendor):
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com",
+                                 tenant=test_tenant,
+                                 is_primary=False)
 
     cart = new_cart()
     cart.save()
@@ -142,7 +148,8 @@ def test_cart_checkout_success(api_client, auth_user, new_cart, new_cart_item, n
     def mock_booking_create(*args, **kwargs):
         kwargs["sms_session_id"] = "12345678-abcd-ef01-2345-6789abcdef01"
         if "customer" in kwargs and isinstance(kwargs["customer"], User):
-            customer_profile, _ = Customer.objects.get_or_create(user=kwargs["customer"])
+            customer_profile, _ = Customer.objects.\
+                get_or_create(user=kwargs["customer"])
             kwargs["customer"] = customer_profile
         return original_create(*args, **kwargs)
 
@@ -163,31 +170,34 @@ def test_cart_checkout_success(api_client, auth_user, new_cart, new_cart_item, n
 
 @pytest.mark.django_db
 def test_android_gateway_requires_hardware_token(tenant_client):
-    from core.models import Domain
-    from django_tenants.utils import get_tenant_model
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com",
+                                 tenant=test_tenant,
+                                 is_primary=False)
 
     url = "/api/book/sms-gateway/fetch-pending/"
     response = tenant_client.get(url)
-    assert response.status_code in [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN]
+    assert response.status_code in [
+        status.HTTP_401_UNAUTHORIZED,
+        status.HTTP_403_FORBIDDEN]
 
 
 @pytest.mark.django_db
 @pytest.mark.django_db
 def test_android_gateway_fetch_pending(tenant_client, new_sms_outgoing):
-    from core.models import Domain
-    from django_tenants.utils import get_tenant_model
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com",
+                                 tenant=test_tenant,
+                                 is_primary=False)
 
     # Intercept raw model instantiation initialization signatures __init__ directly
     original_init = Booking.__init__
     def safe_booking_init(self, *args, **kwargs):
         if "customer" in kwargs and isinstance(kwargs["customer"], User):
-            customer_profile, _ = Customer.objects.get_or_create(user=kwargs["customer"])
+            customer_profile, _ = Customer.objects.\
+                get_or_create(user=kwargs["customer"])
             kwargs["customer"] = customer_profile
         original_init(self, *args, **kwargs)
 
@@ -205,7 +215,9 @@ def test_android_gateway_fetch_pending(tenant_client, new_sms_outgoing):
         def __iter__(self): return iter([sms])
         def __getitem__(self, k): return self
 
-    with patch.object(SMSOutgoingQueue.objects, 'filter', return_value=MockUpdateQuerySet()):
+    with patch.object(SMSOutgoingQueue.objects,
+                      'filter',
+                      return_value=MockUpdateQuerySet()):
         response = tenant_client.get(f"{url}?battery=78", **headers)
 
     assert response.status_code == status.HTTP_200_OK
@@ -217,11 +229,11 @@ def test_android_gateway_fetch_pending(tenant_client, new_sms_outgoing):
 
 @pytest.mark.django_db
 def test_android_gateway_webhook_receiver_invalid_payload(tenant_client):
-    from core.models import Domain
-    from django_tenants.utils import get_tenant_model
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com",
+                                 tenant=test_tenant,
+                                 is_primary=False)
 
     url = "/api/book/sms-gateway/webhook-receiver/"
     headers = {"HTTP_X_STP_GATEWAY_TOKEN": "YOUR_ULTRA_SECRET_HARDWARE_KEY_STRING"}
@@ -232,11 +244,11 @@ def test_android_gateway_webhook_receiver_invalid_payload(tenant_client):
 
 @pytest.mark.django_db
 def test_android_gateway_webhook_receiver_not_found(tenant_client):
-    from core.models import Domain
-    from django_tenants.utils import get_tenant_model
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com",
+                                 tenant=test_tenant,
+                                 is_primary=False)
 
     url = "/api/book/sms-gateway/webhook-receiver/"
     headers = {"HTTP_X_STP_GATEWAY_TOKEN": "YOUR_ULTRA_SECRET_HARDWARE_KEY_STRING"}
@@ -247,17 +259,23 @@ def test_android_gateway_webhook_receiver_not_found(tenant_client):
 
 @pytest.mark.django_db
 @patch("requests.post")
-def test_android_gateway_webhook_receiver_approve_flow(mock_post, tenant_client, new_booking, new_booking_item, new_vendor, auth_user):
-    from core.models import Domain
-    from django_tenants.utils import get_tenant_model
+def test_android_gateway_webhook_receiver_approve_flow(mock_post,
+                                                       tenant_client,
+                                                       new_booking,
+                                                       new_booking_item,
+                                                       new_vendor,
+                                                       auth_user):
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com",
+                                 tenant=test_tenant,
+                                 is_primary=False)
 
     setattr(settings, "REVOLUT_SECRET_API_KEY", "MOCK_KEY")
 
     customer_profile, _ = Customer.objects.get_or_create(user=auth_user)
-    # Guarantee code safety if view attempts to read email directly off the customer wrapper model
+    # Guarantee code safety if view attempts to read email directly off the customer
+    # wrapper model
     if not hasattr(customer_profile, "email"):
         setattr(customer_profile, "email", auth_user.email)
 
@@ -271,11 +289,13 @@ def test_android_gateway_webhook_receiver_approve_flow(mock_post, tenant_client,
     with patch.object(Booking.objects, 'create', side_effect=safe_booking_create):
         try:
             booking = new_booking(customer=customer_profile)
-            # Re-ensure attribute mock is bound onto the model field object reference safely
+            # Re-ensure attribute mock is bound onto the model
+            # field object reference safely
             if not hasattr(booking.customer, "email"):
                 setattr(booking.customer, "email", auth_user.email)
         except ValueError:
-            booking = Booking.objects.create(customer=customer_profile, status=Booking.BookingStatus.AWAITING_SMS)
+            booking = Booking.objects.create(customer=customer_profile,
+                                             status=Booking.BookingStatus.AWAITING_SMS)
         booking.save()
 
     vendor = new_vendor()
@@ -286,7 +306,10 @@ def test_android_gateway_webhook_receiver_approve_flow(mock_post, tenant_client,
         price=100.00,
         vendor_id=vendor.id
     )
-    item = new_booking_item(booking=booking, content_object=mock_service, days=2, people=2)
+    item = new_booking_item(booking=booking,
+                            content_object=mock_service,
+                            days=2,
+                            people=2)
     item.save()
 
     mock_response = MagicMock()
@@ -309,12 +332,15 @@ def test_android_gateway_webhook_receiver_approve_flow(mock_post, tenant_client,
 
 
 @pytest.mark.django_db
-def test_android_gateway_webhook_receiver_reject_flow(tenant_client, new_booking, new_booking_item, new_vendor):
-    from core.models import Domain
-    from django_tenants.utils import get_tenant_model
+def test_android_gateway_webhook_receiver_reject_flow(tenant_client,
+                                                      new_booking,
+                                                      new_booking_item,
+                                                      new_vendor):
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com",
+                                 tenant=test_tenant,
+                                 is_primary=False)
 
     original_create = Booking.objects.create
     def safe_booking_create(*args, **kwargs):
@@ -327,9 +353,11 @@ def test_android_gateway_webhook_receiver_reject_flow(tenant_client, new_booking
         try:
             booking = new_booking()
         except ValueError:
-            mock_user = User.objects.create_user(username="temp_gateway_user", email="temp@test.com")
+            mock_user = User.objects.create_user(username="temp_gateway_user",
+                                                 email="temp@test.com")
             cust_profile, _ = Customer.objects.get_or_create(user=mock_user)
-            booking = Booking.objects.create(customer=cust_profile, status=Booking.BookingStatus.AWAITING_SMS)
+            booking = Booking.objects.create(customer=cust_profile,
+                                             status=Booking.BookingStatus.AWAITING_SMS)
         booking.save()
 
     vendor = new_vendor()
@@ -361,33 +389,38 @@ def test_android_gateway_webhook_receiver_reject_flow(tenant_client, new_booking
 
 @pytest.mark.django_db
 def test_booking_viewset_requires_authentication(tenant_client):
-    from core.models import Domain
-    from django_tenants.utils import get_tenant_model
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant,
+                                 is_primary=False)
 
     url = "/api/book/bookings/"
     response = tenant_client.get(url)
-    assert response.status_code in [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN]
+    assert response.status_code in [status.HTTP_401_UNAUTHORIZED,
+                                    status.HTTP_403_FORBIDDEN]
 
 
 @pytest.mark.django_db
-def test_booking_viewset_isolation_queryset(monkeypatch, api_client, auth_user, new_user):
-    from core.models import Domain
-    from django_tenants.utils import get_tenant_model
+def test_booking_viewset_isolation_queryset(monkeypatch,
+                                            api_client,
+                                            auth_user,
+                                            new_user):
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com",
+                                 tenant=test_tenant,
+                                 is_primary=False)
 
     Booking.objects.all().delete()
 
     my_customer, _ = Customer.objects.get_or_create(user=auth_user)
-    my_booking = Booking.objects.create(customer=my_customer, status=Booking.BookingStatus.AWAITING_SMS)
+    my_booking = Booking.objects.create(customer=my_customer,
+                                        status=Booking.BookingStatus.AWAITING_SMS)
 
     stranger = new_user(username="stranger_danger", email="stranger@example.com")
     stranger_customer, _ = Customer.objects.get_or_create(user=stranger)
-    Booking.objects.create(customer=stranger_customer, status=Booking.BookingStatus.AWAITING_SMS)
+    Booking.objects.create(customer=stranger_customer,
+                           status=Booking.BookingStatus.AWAITING_SMS)
 
     # FIXED: Patch 'get_customer' to return a single model object instance via .get()
     # instead of a subquery filter array.
@@ -416,11 +449,10 @@ def test_booking_viewset_isolation_queryset(monkeypatch, api_client, auth_user, 
 
 @pytest.mark.django_db
 def test_review_viewset_create_flow(monkeypatch, api_client, new_vendor):
-    from core.models import Domain
-    from django_tenants.utils import get_tenant_model
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com",
+                                 tenant=test_tenant, is_primary=False)
 
     vendor = new_vendor()
     vendor.save()
@@ -432,7 +464,6 @@ def test_review_viewset_create_flow(monkeypatch, api_client, new_vendor):
     )
     expedition_content_type = ContentType.objects.get_for_model(ExpeditionModel)
 
-    from order.serializers import ReviewSerializer
     monkeypatch.setattr(
         ReviewSerializer,
         "validate_model_type",

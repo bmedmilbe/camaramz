@@ -51,7 +51,10 @@ def test_cart_and_items_decoupled(client, new_cart, new_cart_item, new_user):
 
 
 @pytest.mark.django_db
-def test_booking_and_booking_items_decoupled(client, new_booking, new_booking_item, new_customer, new_user):
+def test_booking_and_booking_items_decoupled(client, new_booking,
+                                             new_booking_item,
+                                             new_customer,
+                                             new_user):
     assert Booking.objects.count() == 0
     assert BookingItem.objects.count() == 0
 
@@ -60,7 +63,8 @@ def test_booking_and_booking_items_decoupled(client, new_booking, new_booking_it
     customer_profile.save()
 
     # FIXED: Change parameter target to match 'customer' as defined in conftest.py
-    booking = new_booking(customer=customer_profile, status=Booking.BookingStatus.AWAITING_SMS)
+    booking = new_booking(customer=customer_profile,
+                          status=Booking.BookingStatus.AWAITING_SMS)
     booking.save()
 
     # Create another user instance to act as our integer-indexed service item
@@ -68,7 +72,9 @@ def test_booking_and_booking_items_decoupled(client, new_booking, new_booking_it
     dummy_service.save()
 
     # Link the Generic Foreign Key safely
-    booking_item = new_booking_item(booking=booking, content_object=dummy_service, days=5)
+    booking_item = new_booking_item(booking=booking,
+                                    content_object=dummy_service,
+                                    days=5)
     booking_item.save()
 
     assert Booking.objects.count() == 1
@@ -106,7 +112,9 @@ def test_payment(client, new_booking, new_payment, new_customer):
     booking = new_booking(customer=customer_profile)
     booking.save()
 
-    payment = new_payment(booking=booking, amount=599.95, status=Payment.PaymentStatus.CONFIRMED)
+    payment = new_payment(booking=booking,
+                          amount=599.95,
+                          status=Payment.PaymentStatus.CONFIRMED)
     payment.save()
 
     assert Payment.objects.count() == 1

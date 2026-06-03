@@ -32,11 +32,13 @@ def setup_tenant_domain():
     """
     Ensures the domain configuration maps correctly to resolve 404 routing errors.
     """
-    from core.models import Domain
     from django_tenants.utils import get_tenant_model
+
+    from core.models import Domain
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
-    Domain.objects.get_or_create(domain="test.teladoshi.com", tenant=test_tenant, is_primary=False)
+    Domain.objects.get_or_create(domain="test.teladoshi.com",
+                                 tenant=test_tenant, is_primary=False)
 
 
 # --- EXPEDITION VIEWSET TESTS ---
@@ -84,7 +86,7 @@ def test_stay_list_and_search(tenant_client, setup_tenant_domain, new_vendor):
     vendor = new_vendor()
     vendor.save()
 
-    stay = Stay.objects.create(
+    Stay.objects.create(
         name="Eco Canopy Treehouse Villa",
         slug="eco-canopy-treehouse",
         price=180.00,
@@ -113,7 +115,7 @@ def test_fleet_list_and_filters(tenant_client, setup_tenant_domain, new_vendor):
     vendor = new_vendor()
     vendor.save()
 
-    vehicle = Fleet.objects.create(
+    Fleet.objects.create(
         name="Overland Safari 4x4 Cruiser",
         slug="overland-safari-4x4",
         price=120.00,
@@ -172,7 +174,7 @@ def test_place_list_and_filterset(tenant_client, setup_tenant_domain, new_vendor
     vendor = new_vendor()
     vendor.save()
 
-    landmark = Place.objects.create(
+    Place.objects.create(
         name="Ancient Caldera Overlook Point",
         slug="ancient-caldera-overlook",
         price=0.00,
@@ -200,7 +202,7 @@ def test_stopover_list_and_search_logic(tenant_client, setup_tenant_domain, new_
     vendor = new_vendor()
     vendor.save()
 
-    hub = Stopover.objects.create(
+    Stopover.objects.create(
         name="San José Airport VIP Direct Transfer Package",
         slug="sjo-airport-vip-transfer",
         price=75.00,

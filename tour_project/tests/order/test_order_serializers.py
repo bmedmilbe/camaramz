@@ -50,7 +50,6 @@ def test_cart_serializer(new_cart, new_cart_item):
 def test_cart_item_serializer_creation():
     """Validates direct instantiation, validation, and popping of model_type tags."""
     mock_service = VendorModel.objects.create(company_name="Transient Item Check")
-    vendor_content_type = ContentType.objects.get_for_model(VendorModel)
 
     valid_payload = {
         "model_type": "vendor",
@@ -68,7 +67,8 @@ def test_cart_item_serializer_creation():
 
 @pytest.mark.django_db
 def test_booking_and_item_serializers(new_booking_item, new_user):
-    """Tests the combined nested representation output for Booking & BookingItem models."""
+    """Tests the combined nested representation output for Booking\
+          & BookingItem models."""
     user_instance = new_user(username="booking_customer_alpha")
     user_instance.save()
 
@@ -102,7 +102,9 @@ def test_booking_item_serializer_fields(new_user):
 
     mock_service = VendorModel.objects.create(company_name="Isolated Booking Item View")
     item = BookingItemSerializer().to_representation(
-        apps.get_model("order", "BookingItem")(booking=booking, content_object=mock_service, days=7)
+        apps.get_model("order", "BookingItem")(booking=booking,
+                                               content_object=mock_service,
+                                               days=7)
     )
 
     assert item["days"] == 7
@@ -119,7 +121,9 @@ def test_sms_outgoing_queue_serializer(new_sms_outgoing, new_user):
     customer_profile = CustomerModel.objects.create(user=user_instance)
     booking = BookingModel.objects.create(customer=customer_profile)
 
-    sms = new_sms_outgoing(booking=booking, phone_number="+2399901234", message_text="Invoice Link", is_sent=True)
+    sms = new_sms_outgoing(booking=booking, phone_number="+2399901234",
+                           message_text="Invoice Link",
+                           is_sent=True)
     sms.save()
 
     serializer = SMSOutgoingQueueSerializer(instance=sms)

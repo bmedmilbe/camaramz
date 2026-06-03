@@ -374,12 +374,15 @@ def new_booking(client, new_user):
         if customer is None:
             user_instance = new_user()
             user_instance.save()
-            customer_instance, _ = order_models.Customer.objects.get_or_create(user=user_instance)
+            customer_instance, _ = order_models.Customer.objects.\
+                get_or_create(user=user_instance)
         elif isinstance(customer, order_models.Customer):
             customer_instance = customer
         else:
-            # If a User instance is passed directly, convert it to its Customer profile relation
-            customer_instance, _ = order_models.Customer.objects.get_or_create(user=customer)
+            # If a User instance is passed directly,
+            # convert it to its Customer profile relation
+            customer_instance, _ = order_models.Customer.objects.\
+                get_or_create(user=customer)
 
         # 2. Instantiate the Booking using the correct field layout tracking variable
         return order_models.Booking(
