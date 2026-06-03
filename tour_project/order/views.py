@@ -261,13 +261,16 @@ class AndroidGatewayViewSet(viewsets.ViewSet):
                     message=f"Hi! Your provider has accepted your reservation details. \
                     Complete checkout secure routing links here: {checkout_hosted_url}",
                     from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[booking.customer.email],
+                    recipient_list=[booking.customer.user.email],
                     fail_silently=False,
                 )
         except requests.RequestException:
             # Maintain active recovery log layers for connection failures
             pass
 
+
+def get_customer(user):
+    return Customer.objects.filter(user=user).first()
 
 class BookingViewSet(viewsets.ReadOnlyModelViewSet):
     """
@@ -279,7 +282,7 @@ class BookingViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return Booking.objects.filter(customer=self.request.user).prefetch_related(
+        return Booking.objects.filter(customer=get_customer(self.request.user)).prefetch_related(
             "items__content_type"
         )
 
@@ -292,5 +295,5 @@ class ReviewViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def perform_create(self, serializer):
-        customer_profile, _ = Customer.objects.get_or_create(customer=self.request.user)
+        customer_profile, _ = Customer.objects.get_or_create(user=self.request.user)
         serializer.save(customer=customer_profile)

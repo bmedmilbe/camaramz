@@ -1,4 +1,7 @@
 [run]
+branch = True
+concurrency = multiprocessing
+parallel = True
 omit =
   *apps.py,
   *settings.py,
@@ -7,5 +10,4 @@ omit =
   *asgi.py,
   manage.py,
   */migrations/*,
-  */tests/*,
-branch = True
+  */tests/*

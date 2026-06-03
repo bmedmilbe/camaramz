@@ -32,7 +32,7 @@ urlpatterns = [
     path("", include("core.urls")),
     path("admin/", admin.site.urls),
     path("api/", include("teladoshi.urls")),
-    path("api/", include("order.urls")),
+    path("api/book/", include("order.urls")),
     path("setup/", include("setup.urls")),
     path("auth/", include("djoser.urls")),
     path("auth/", include("djoser.urls.jwt")),

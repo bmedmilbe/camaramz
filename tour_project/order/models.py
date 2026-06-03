@@ -12,14 +12,14 @@ from django.utils.translation import gettext_lazy as _
 class Customer(models.Model):
     """Simple customer model for checkout process."""
 
-    customer = models.ForeignKey(
+    user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="order_customers",
     )
 
     def __str__(self):
-        return f"Customer: {self.customer.username}"
+        return f"Customer: {self.user.username}"
 
 
 # --- CART MANAGEMENT ---
@@ -71,7 +71,7 @@ class Booking(models.Model):
         CANCELLED = "Cancelled", _("Cancelled")
 
     customer = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="telabookings"
+        Customer, on_delete=models.CASCADE, related_name="telabookings"
     )
     status = models.CharField(
         max_length=30, choices=BookingStatus.choices, default=BookingStatus.PENDING
