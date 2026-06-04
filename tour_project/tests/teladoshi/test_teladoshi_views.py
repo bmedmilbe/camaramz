@@ -1,4 +1,7 @@
-import pytest
+
+import pytest # noqa: I001
+from core.models import Domain
+from django_tenants.utils import get_tenant_model
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -32,9 +35,7 @@ def setup_tenant_domain():
     """
     Ensures the domain configuration maps correctly to resolve 404 routing errors.
     """
-    from django_tenants.utils import get_tenant_model
 
-    from core.models import Domain
     TenantModel = get_tenant_model()
     test_tenant = TenantModel.objects.get(schema_name="test")
     Domain.objects.get_or_create(domain="test.teladoshi.com",
