@@ -1,7 +1,7 @@
 from django.contrib.contenttypes.models import ContentType
 from rest_framework import serializers
 
-from .models import BookingItem, Cart, CartItem, Review, SMSOutgoingQueue
+from .models import Booking, BookingItem, Cart, CartItem, Review, SMSOutgoingQueue
 
 # --- MIXINS ---
 
@@ -9,13 +9,10 @@ from .models import BookingItem, Cart, CartItem, Review, SMSOutgoingQueue
 class GenericContentTypeSerializerMixin:
     """Helper to convert content_type model string labels to instances cleanly."""
 
-    model_type = serializers.CharField(
-        write_only=True, help_text="e.g. 'expedition', 'stay'"
-    )
-
     def validate_model_type(self, value):
         try:
-            return ContentType.objects.get(app_label="marketplace", model=value.lower())
+            # Matches your target application lookup namespace
+            return ContentType.objects.get(app_label="teladoshi", model=value.lower())
         except ContentType.DoesNotExist:
             raise serializers.ValidationError("Invalid catalog service type selection.")
 
@@ -26,6 +23,10 @@ class GenericContentTypeSerializerMixin:
 class CartItemSerializer(
     GenericContentTypeSerializerMixin, serializers.ModelSerializer
 ):
+    # Explicitly declared to guarantee DRF validation assigns it cleanly
+    model_type = serializers.CharField(write_only=True,
+                                       help_text="e.g. 'expedition', 'stay'")
+
     class Meta:
         model = CartItem
         fields = [
@@ -81,9 +82,10 @@ class BookingItemSerializer(serializers.ModelSerializer):
 
 class BookingSerializer(serializers.ModelSerializer):
     items = BookingItemSerializer(many=True, read_only=True)
-    customer_username = serializers.ReadOnlyField(source="customer.username")
+    customer_username = serializers.ReadOnlyField(source="customer.user.username")
 
     class Meta:
+        model = Booking  # FIXED: Missing Meta target model attribute
         fields = [
             "id",
             "customer_username",
@@ -112,7 +114,10 @@ class SMSOutgoingQueueSerializer(serializers.ModelSerializer):
 class ReviewSerializer(GenericContentTypeSerializerMixin, serializers.ModelSerializer):
     """Handles product feedback loops tied cleanly to Customer models."""
 
-    customer_username = serializers.ReadOnlyField(source="customer.customer.username")
+    # Explicitly declare here to enforce standalone write-only behavior
+    model_type = serializers.CharField(write_only=True,
+                                       help_text="e.g. 'expedition', 'stay'")
+    customer_username = serializers.ReadOnlyField(source="customer.user.username")
 
     class Meta:
         model = Review

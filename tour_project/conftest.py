@@ -1,11 +1,15 @@
 # conftest.py
 import pytest
+from django.contrib.auth import get_user_model
+from django.contrib.contenttypes.models import ContentType
 from django.db import connection
 from django.test import Client
 from django_tenants.utils import get_tenant_domain_model, get_tenant_model
 
+from order import models as order_models
 from teladoshi import models
 
+User = get_user_model()
 
 @pytest.fixture(scope="session")
 def django_db_setup(django_db_setup, django_db_blocker):
@@ -297,3 +301,185 @@ def new_service_image(client, new_expedition):
         return service_image
 
     return _new_service_image
+
+
+
+
+
+@pytest.fixture()
+@pytest.mark.django_db
+def new_user(client):
+    def _new_user(username="testuser", email="testuser@example.com",
+                  password="password123"):
+        return User.objects.create_user(username=username, email=email,
+                                        password=password)
+    return _new_user
+
+
+@pytest.fixture()
+@pytest.mark.django_db
+def new_customer(client, new_user):
+    def _new_customer(user=None):
+        if user is None:
+            user = new_user()
+        return order_models.Customer(user=user)
+    return _new_customer
+
+
+@pytest.fixture()
+@pytest.mark.django_db
+def new_cart(client):
+    def _new_cart():
+        return order_models.Cart()
+    return _new_cart
+
+
+@pytest.fixture()
+@pytest.mark.django_db
+def new_cart_item(client, new_cart, new_vendor):
+    def _new_cart_item(cart=None, content_object=None, **kwargs):
+        if cart is None:
+            cart = new_cart()
+            cart.save()
+        if content_object is None:
+            # We use Vendor as our generic object target because it uses standard
+            # auto-incrementing Integer IDs
+            content_object = new_vendor()
+            content_object.save()
+
+        content_type = ContentType.objects.get_for_model(content_object)
+
+        defaults = {
+            "cart": cart,
+            "content_type": content_type,
+            "object_id": content_object.id,
+            "days": 3,
+            "people": 2,
+            "arrive_flight": "AA123",
+            "depart_flight": "AA124",
+        }
+        defaults.update(kwargs)
+        return order_models.CartItem(**defaults)
+    return _new_cart_item
+
+
+@pytest.fixture()
+@pytest.mark.django_db
+def new_booking(client, new_user):
+    def _new_booking(customer=None,
+                     status=order_models.Booking.BookingStatus.PENDING,
+                     revolut_url=None):
+
+        # 1. Fallback / Parsing logic to resolve a valid Customer instance
+        if customer is None:
+            user_instance = new_user()
+            user_instance.save()
+            customer_instance, _ = order_models.Customer.objects.\
+                get_or_create(user=user_instance)
+        elif isinstance(customer, order_models.Customer):
+            customer_instance = customer
+        else:
+            # If a User instance is passed directly,
+            # convert it to its Customer profile relation
+            customer_instance, _ = order_models.Customer.objects.\
+                get_or_create(user=customer)
+
+        # 2. Instantiate the Booking using the correct field layout tracking variable
+        return order_models.Booking(
+            customer=customer_instance,
+            status=status,
+            revolut_payment_url=revolut_url
+        )
+    return _new_booking
+
+
+@pytest.fixture()
+@pytest.mark.django_db
+def new_booking_item(client, new_booking, new_vendor):
+    def _new_booking_item(booking=None, content_object=None,
+                          status=order_models.BookingItem.ItemStatus.PENDING, **kwargs):
+        if booking is None:
+            booking = new_booking()
+            booking.save()
+        if content_object is None:
+            content_object = new_vendor()
+            content_object.save()
+
+        content_type = ContentType.objects.get_for_model(content_object)
+
+        defaults = {
+            "booking": booking,
+            "content_type": content_type,
+            "object_id": content_object.id,
+            "days": 2,
+            "people": 1,
+            "status": status,
+        }
+        defaults.update(kwargs)
+        return order_models.BookingItem(**defaults)
+    return _new_booking_item
+
+
+@pytest.fixture()
+@pytest.mark.django_db
+def new_sms_outgoing(client, new_booking):
+    def _new_sms_outgoing(booking=None, phone_number="+15551234567",
+                          message_text="Please confirm order", is_sent=False):
+        if booking is None:
+            booking = new_booking()
+            booking.save()
+        return order_models.SMSOutgoingQueue(
+            booking=booking,
+            phone_number=phone_number,
+            message_text=message_text,
+            is_sent_by_phone=is_sent
+        )
+    return _new_sms_outgoing
+
+
+@pytest.fixture()
+@pytest.mark.django_db
+def new_payment(client, new_booking):
+    def _new_payment(booking=None, amount=150.00, method="Revolut",
+                     status=order_models.Payment.PaymentStatus.PENDING):
+        if booking is None:
+            booking = new_booking()
+            booking.save()
+        return order_models.Payment(
+            booking=booking,
+            amount=amount,
+            payment_method=method,
+            status=status
+        )
+    return _new_payment
+
+
+@pytest.fixture()
+@pytest.mark.django_db
+def new_review(client, new_customer, new_vendor):
+    def _new_review(customer=None, content_object=None, content="Excellent!", rating=5):
+        if customer is None:
+            customer = new_customer()
+            customer.save()
+        if content_object is None:
+            content_object = new_vendor()
+            content_object.save()
+
+        content_type = ContentType.objects.get_for_model(content_object)
+        return order_models.Review(
+            customer=customer,
+            content=content,
+            rating=rating,
+            content_type=content_type,
+            object_id=content_object.id
+        )
+    return _new_review
+
+
+@pytest.fixture()
+@pytest.mark.django_db
+def new_gateway_heartbeat(client):
+    def _new_gateway_heartbeat(device_name="STP_Phone_Primary", battery_level=85):
+        return order_models.GatewayHeartbeat(device_name=device_name,
+                                             battery_level=battery_level)
+    return _new_gateway_heartbeat

@@ -57,7 +57,7 @@ def test_valid_catalog_review_serializer(new_expedition):
     user = User.objects.create(username="testclient")
 
     CustomerTargetModel = apps.get_model("order", "Customer")
-    customer = CustomerTargetModel.objects.create(customer_id=user.id)
+    customer = CustomerTargetModel.objects.create(user=user)
     content_type = ContentType.objects.get_for_model(expedition)
 
     valid_input_data = {
