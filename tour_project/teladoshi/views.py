@@ -1,6 +1,7 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, viewsets
 
+from .filters import ExpeditionFilter
 from .models import (
     CMSPostShadow,
     Expedition,
@@ -31,6 +32,7 @@ class ExpeditionViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "slug"
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     search_fields = ["name", "specialization", "badge_tags"]
+    filterset_class = ExpeditionFilter
 
 
 class StayViewSet(viewsets.ReadOnlyModelViewSet):
@@ -41,7 +43,7 @@ class StayViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "slug"
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     search_fields = ["name", "category", "location_detail"]
-
+    filterset_class = ExpeditionFilter
 
 class FleetViewSet(viewsets.ReadOnlyModelViewSet):
     """Handles transport assets and rental specifications."""
