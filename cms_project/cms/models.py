@@ -1,6 +1,5 @@
-from django.db import models
 from django.conf import settings
-from django.db.models import Prefetch
+from django.db import models
 
 
 class CustomerQuerySet(models.QuerySet):
@@ -188,8 +187,7 @@ class Post(models.Model):
     is_to_front = models.BooleanField(default=False)
     description = models.TextField(default="Através desse seviço, estarás habilitado para ...", null=True, blank=True)
     text = models.TextField(null=True, blank=True)
-    tenant = models.ForeignKey(
-        settings.TENANT_MODEL, on_delete=models.CASCADE, related_name="cms_posts")
+   
 
     def __str__(self) -> str:
         return f'{self.title}'

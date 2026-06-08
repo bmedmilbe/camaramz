@@ -1,12 +1,23 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, viewsets
 
-from .models import Expedition, Fleet, Place, Restaurant, Stay, Stopover
+from .models import (
+    CMSPostShadow,
+    Expedition,
+    Fleet,
+    Place,
+    Restaurant,
+    Souvenir,
+    Stay,
+    Stopover,
+)
 from .serializers import (
     ExpeditionSerializer,
     FleetSerializer,
     PlaceSerializer,
+    PostSerializer,
     RestaurantSerializer,
+    SouvenirSerializer,
     StaySerializer,
     StopoverSerializer,
 )
@@ -74,3 +85,32 @@ class StopoverViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["arrival_city"]
     search_fields = ["name", "description", "arrival_city", "transfer_details"]
+
+class SouvenirViewSet(viewsets.ReadOnlyModelViewSet):
+    """Handles local gifts, crafts, and premium product retail items."""
+
+    # Fetch only active items and prefetch generic
+    # relation fields to optimize SQL queries
+    queryset = Souvenir.objects.filter(is_active=True).prefetch_related('gallery')
+    serializer_class = SouvenirSerializer
+    lookup_field = "slug"
+
+    # Enable filtering by exact category and full-text searching
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ["category"]
+    search_fields = ["name", "description"]
+
+class PostsViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    Queries tenant-isolated rows natively from the shared PostgreSQL schema.
+    Utilizes standard DRF search backends out-of-the-box.
+    """
+    # Note: Using your cms model field 'active' instead of 'is_active'
+    queryset = CMSPostShadow.objects.filter(active=True).order_by('-date')
+    serializer_class = PostSerializer
+    lookup_field = "slug"
+
+    # Fully supported filtering and text search parameters
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['featured']
+    search_fields = ['title', 'description', 'text']

@@ -44,11 +44,12 @@ SHARED_APPS = (
 LANGUAGES = (
     ("pt", "Portuguese"),
     ("en", "English"),
+    ("fr", "French"),
 )
 
 # 3. Choose the fallback language if a specific translation doesn't exist
-MODELTRANSLATION_DEFAULT_LANGUAGE = "pt"
-MODELTRANSLATION_FALLBACK_LANGUAGES = ("pt", "en")
+MODELTRANSLATION_DEFAULT_LANGUAGE = "en"
+MODELTRANSLATION_FALLBACK_LANGUAGES = ("en",'fr',"pt")
 
 TENANT_APPS = (
     # your tenant-specific apps
@@ -189,6 +190,7 @@ CORS_ALLOW_HEADERS = [
     "x-requested-with",
     "credentials",
     "x-tenant-id",
+    "x-language",
 ]
 
 CSRF_COOKIE_HTTPONLY = False

@@ -1,6 +1,6 @@
 from modeltranslation.translator import TranslationOptions, register
 
-from .models import Expedition, Fleet, Place, Restaurant, Stay, Stopover
+from .models import Expedition, Fleet, Place, Restaurant, Souvenir, Stay, Stopover
 
 
 @register(Expedition)
@@ -35,3 +35,6 @@ class PlaceTranslationOptions(TranslationOptions):
 @register(Stopover)
 class StopoverTranslationOptions(TranslationOptions):
     fields = ("name", "description", "transfer_details")
+@register(Souvenir)
+class SouvenirTranslationOptions(TranslationOptions):
+    fields = ("name", "description", )

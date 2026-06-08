@@ -27,6 +27,7 @@ django-templated-mail = "1.1.1"
 urllib3 = "1.26.20"
 python-slugify = "8.0.4"
 drf-spectacular = "==0.29.0"
+requests = "*"
 
 [dev-packages]
 autopep8 = "2.3.2"

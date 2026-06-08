@@ -1,11 +1,34 @@
 from django.contrib import admin
 
 from .models import (
-    Association, AssociationImages, Video, Budget, District,
-    ExtraDoc, ExtraImages, Tour, ImagesTour, Post, PostDocument,
-    PostFile, PostImage, PostVideo, Information, Role, Team,
-    Secretary, Section, SecreatarySection, Partner, Message, YearGoals,
-    President, Party, Law, Vote, Customer
+    Association,
+    AssociationImages,
+    Budget,
+    Customer,
+    District,
+    ExtraDoc,
+    ExtraImages,
+    ImagesTour,
+    Information,
+    Law,
+    Message,
+    Partner,
+    Party,
+    Post,
+    PostDocument,
+    PostFile,
+    PostImage,
+    PostVideo,
+    President,
+    Role,
+    SecreatarySection,
+    Secretary,
+    Section,
+    Team,
+    Tour,
+    Video,
+    Vote,
+    YearGoals,
 )
 
 
@@ -78,10 +101,7 @@ class BaseTenantAdmin(admin.ModelAdmin):
             return qs
         return qs.filter(tenant=request.user.tenant)
 
-    def save_model(self, request, obj, form, change):
-        if not obj.tenant_id and not request.user.is_superuser:
-            obj.tenant = request.user.tenant
-        super().save_model(request, obj, form, change)
+    
 
     def get_list_display(self, request):
         list_display = super().get_list_display(request)
@@ -114,7 +134,7 @@ class CustomerAdmin(admin.ModelAdmin):
 
 @admin.register(Post)
 class PostAdmin(BaseTenantAdmin):
-    list_display = ['title', 'active', 'featured', 'is_a_service', 'tenant']
+    list_display = ['title', 'active', 'featured', 'is_a_service']
     list_filter = ['active', 'is_a_service', 'is_social_service']
     search_fields = ['title']
     prepopulated_fields = {"slug": ("title",)}
