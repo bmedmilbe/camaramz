@@ -10,8 +10,10 @@ from .models import (
     Place,
     Restaurant,
     ServiceImage,
+    Souvenir,
     Stay,
     Stopover,
+    TourPostCategory,
     Vendor,
 )
 
@@ -49,7 +51,8 @@ class ExpeditionAdmin(TabbedTranslationAdmin):
     fieldsets = (
         (
             "Core Information",
-            {"fields": ("vendor", "name", "slug", "price", "image", "is_active")},
+            {"fields": ("vendor", "name", "slug", "price", "image", "is_active",
+                        "languages")},
         ),
         (
             "Content",
@@ -104,6 +107,14 @@ class PlaceAdmin(TabbedTranslationAdmin):
 class StopoverAdmin(TabbedTranslationAdmin):
     list_display = ("name", "vendor", "arrival_city", "price", "is_active")
     prepopulated_fields = {"slug": ("name",)}
+@admin.register(Souvenir)
+class SouvenirAdmin(TabbedTranslationAdmin):
+    list_display = ("name", "vendor", "category")
+    prepopulated_fields = {"slug": ("name",)}
+@admin.register(TourPostCategory)
+class TourPostCategoryAdmin(admin.ModelAdmin):
+    list_display = ("post_slug",)
+
 
 
 # --- OPTIONAL BULK MEDIA VIEW ---
