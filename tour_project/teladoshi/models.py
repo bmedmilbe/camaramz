@@ -114,6 +114,7 @@ class Stay(BaseService):
     amenities = models.TextField()
     is_house = models.BooleanField(default=False)
     cap = models.IntegerField(default=4)
+    rating = models.IntegerField(default=4)
 
 
 class Restaurant(BaseService):
@@ -129,6 +130,7 @@ class Fleet(BaseService):
     )
     engine = models.CharField(max_length=100)
     features = models.CharField(max_length=255)
+    seats = models.IntegerField(default=4)
 
 
 class Place(BaseService):

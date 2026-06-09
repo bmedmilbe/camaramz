@@ -1,7 +1,8 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, viewsets
+from rest_framework.pagination import PageNumberPagination
 
-from .filters import ExpeditionFilter
+from .filters import ExpeditionFilter, StayFilter
 from .models import (
     CMSPostShadow,
     Expedition,
@@ -24,6 +25,15 @@ from .serializers import (
 )
 
 
+class StandardResultsSetPagination(PageNumberPagination):
+    page_size = 6              # Returns exactly 6 premium guides per click
+    page_size_query_param = 'page_size'
+    max_page_size = 100
+
+
+
+
+
 class ExpeditionViewSet(viewsets.ReadOnlyModelViewSet):
     """Handles 'In the Field' logic for specialized guided excursions."""
 
@@ -31,8 +41,9 @@ class ExpeditionViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = ExpeditionSerializer
     lookup_field = "slug"
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    search_fields = ["name", "specialization", "badge_tags"]
+    search_fields = ["name", "badge_tags"]
     filterset_class = ExpeditionFilter
+    pagination_class = StandardResultsSetPagination
 
 
 class StayViewSet(viewsets.ReadOnlyModelViewSet):
@@ -42,8 +53,13 @@ class StayViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = StaySerializer
     lookup_field = "slug"
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    search_fields = ["name", "category", "location_detail"]
-    filterset_class = ExpeditionFilter
+    search_fields = ["name", "location_detail"]
+    filterset_class = StayFilter
+    pagination_class = StandardResultsSetPagination
+
+
+
+
 
 class FleetViewSet(viewsets.ReadOnlyModelViewSet):
     """Handles transport assets and rental specifications."""
@@ -53,6 +69,7 @@ class FleetViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "slug"
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     search_fields = ["name", "vehicle_type", "features"]
+    pagination_class = StandardResultsSetPagination
 
 
 class RestaurantViewSet(viewsets.ReadOnlyModelViewSet):

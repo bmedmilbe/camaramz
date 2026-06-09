@@ -153,7 +153,8 @@ class StaySerializer(BaseServiceSerializer):
             "location_detail",
             "amenities",
             "cap",
-            "is_house"
+            "is_house",
+            "rating"
         ]
 
 
@@ -178,6 +179,7 @@ class FleetSerializer(BaseServiceSerializer):
             "transmission",
             "engine",
             "features",
+            "seats"
         ]
 
 

@@ -1,7 +1,7 @@
 # filters.py
 import django_filters
 
-from .models import Expedition
+from .models import Expedition, Stay
 
 
 class ExpeditionFilter(django_filters.FilterSet):
@@ -13,3 +13,13 @@ class ExpeditionFilter(django_filters.FilterSet):
     class Meta:
         model = Expedition
         fields = ["specialization"]
+
+class StayFilter(django_filters.FilterSet):
+    category = django_filters.CharFilter(
+        field_name="category",
+        lookup_expr="iexact"
+    )
+
+    class Meta:
+        model = Stay
+        fields = ["category"]
