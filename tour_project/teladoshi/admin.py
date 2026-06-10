@@ -5,6 +5,7 @@ from django.contrib.contenttypes.admin import (
 from modeltranslation.admin import TabbedTranslationAdmin
 
 from .models import (
+    CMSPostShadow,
     Expedition,
     Fleet,
     Place,
@@ -13,7 +14,6 @@ from .models import (
     Souvenir,
     Stay,
     Stopover,
-    TourPostCategory,
     Vendor,
 )
 
@@ -111,9 +111,12 @@ class StopoverAdmin(TabbedTranslationAdmin):
 class SouvenirAdmin(TabbedTranslationAdmin):
     list_display = ("name", "vendor", "category")
     prepopulated_fields = {"slug": ("name",)}
-@admin.register(TourPostCategory)
-class TourPostCategoryAdmin(admin.ModelAdmin):
-    list_display = ("post_slug",)
+@admin.register(CMSPostShadow)
+class CMSPostShadowAdmin(admin.ModelAdmin):
+    list_display = ("title","language")
+    prepopulated_fields = {"slug": ("title",)}
+    list_editable = ("language",)
+
 
 
 

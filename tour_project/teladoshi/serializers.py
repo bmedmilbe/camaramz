@@ -287,7 +287,7 @@ class PostSerializer(serializers.ModelSerializer):
     class Meta:
         model = CMSPostShadow
         fields = ['id', 'title', 'slug', 'picture', 'user','category',
-                  'beginning', 'text', 'date']
+                  'beginning', 'text', 'date', 'language']
 
 
     def get_beginning(self, post: CMSPostShadow):

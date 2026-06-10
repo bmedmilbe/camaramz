@@ -2,7 +2,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, viewsets
 from rest_framework.pagination import PageNumberPagination
 
-from .filters import ExpeditionFilter, StayFilter
+from .filters import CMSPostShadowFilter, ExpeditionFilter, StayFilter
 from .models import (
     CMSPostShadow,
     Expedition,
@@ -133,3 +133,6 @@ class PostsViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ['featured']
     search_fields = ['title', 'description', 'text']
+    pagination_class = StandardResultsSetPagination
+    filterset_class = CMSPostShadowFilter
+

@@ -37,7 +37,7 @@ drf-spectacular = "*"
 django-tenants = "*"
 pytest = "*"
 pytest-django = "*"
-django-modeltranslation = "*"
+django-modeltranslation = "==0.19.17"
 
 [dev-packages]
 factory-boy = "*"
