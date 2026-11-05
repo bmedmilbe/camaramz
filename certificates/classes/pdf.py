@@ -1,17 +1,24 @@
 
+from datetime import date, timedelta
 from decimal import Decimal
 from io import BytesIO
+
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.template.loader import get_template
 from xhtml2pdf import pisa
-from django.core.files.storage import default_storage
+
 from certificates.classes.string_helper import StringHelper
-from certificates.models import Certificate, CertificateTitle, CertificateTypes, Ifen, Person
-from datetime import date, timedelta
-from io import BytesIO
-from django.core.files.base import ContentFile
+from certificates.models import (
+    Certificate,
+    CertificateTitle,
+    CertificateTypes,
+    Ifen,
+    Person,
+)
 
 
-class PDF():
+class PDF:
     def __init__(self, text, type1: CertificateTypes, type2: CertificateTitle, gerado: Certificate, form, bi: Person):
         self.pdf_root = ""
         self.pdf_name = ""
@@ -23,7 +30,7 @@ class PDF():
         self.certificate = gerado
         self.data = form
         self.bi = bi
-        self.presidente = "ANAHORY DIAS ABÍLIO DO ESPÍRITO"
+        self.presidente = "ADILSON BENTO AFONSO QUINTAS"
         self.distrito = "MÉ-ZÓCHI"
         self.date = StringHelper.ext_data(StringHelper, gerado.date_issue)
 
@@ -81,7 +88,7 @@ class PDF():
 
         ifen = Ifen.objects.get(name="texto")
         resto = len(self.text) % 88
-        dash = int((resto + (88 - resto))) * "-"
+        dash = int(resto + (88 - resto)) * "-"
 
         self.text = f"{self.text}"
 
@@ -190,7 +197,7 @@ class PDF():
 
         newString = ""
 
-        for i in range(0, c + 1):
+        for i in range(c + 1):
             newString = f"{newString}-"
 
         newString = f"{newString}{string}"
@@ -202,9 +209,9 @@ class PDF():
         return f"{Ifen.objects.get(name='VALIDADE')}"
 
     def setTracoLast(self, ct, string):
-        c = int((ct - len(string)))
+        c = int(ct - len(string))
         newString = f"------{string}"
-        for i in range(0, c):
+        for i in range(c):
             newString = f"{newString}-"
 
         return newString
