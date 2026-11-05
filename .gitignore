@@ -53,3 +53,6 @@ django_python_skills.txt
 backup-20.sql
 backup-08.sql
 tec.txt
+
+# Hide project folders
+*_project/
