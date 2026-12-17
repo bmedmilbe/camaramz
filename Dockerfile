@@ -30,12 +30,8 @@ ENV DJANGO_SETTINGS_MODULE=camaramz.settings.prod
 # 4. Create the folder and collect files 
 RUN mkdir -p /app/staticfiles
 
-# We provide a build-time placeholder for SECRET_KEY so collectstatic doesn't fail.
-# Railway will override this with your actual Dashboard variable at runtime.
-RUN SECRET_KEY=build-placeholder-123 python manage.py collectstatic --noinput
-
 # Expose port 8000
 EXPOSE 8000
 
 # Start command
-CMD python manage.py migrate_schemas --shared && gunicorn --bind 0.0.0.0:8000 camaramz.wsgi:application
+CMD python manage.py collectstatic --noinput &&  python manage.py migrate_schemas --shared && gunicorn --bind 0.0.0.0:8000 camaramz.wsgi:application
