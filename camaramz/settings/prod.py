@@ -118,3 +118,6 @@ EMAILS = {
         "LOGO": "https://edmilbe-fa58f9b99040.herokuapp.com/light/assets/imgs/header/profile.jpg",
     },
 }
+
+
+STATIC_URL = "/static/camaramz/"
