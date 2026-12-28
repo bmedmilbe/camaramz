@@ -1,34 +1,59 @@
-from rest_framework import viewsets, mixins
-from rest_framework.permissions import BasePermission
-from rest_framework.pagination import PageNumberPagination
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework import mixins, viewsets
+from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.permissions import BasePermission
 
 from .models import (
-    Association, AssociationImages, Law, Video, Budget, District, ExtraDoc,
-    ExtraImages, ImagesTour, Information, Message, Partner, Post,
-    PostDocument, PostFile, PostImage, PostVideo, Role, SecreatarySection,
-    Secretary, Section, Team, Tour, YearGoals
+    Association,
+    AssociationImages,
+    Budget,
+    District,
+    ExtraDoc,
+    ExtraImages,
+    ImagesTour,
+    Information,
+    Law,
+    Partner,
+    Post,
+    PostDocument,
+    PostFile,
+    PostImage,
+    PostVideo,
+    Role,
+    SecreatarySection,
+    Secretary,
+    Section,
+    Team,
+    Tour,
+    Video,
+    YearGoals,
 )
 from .serializers import (
-    AssociationSerializer, AssociationImageSerializer, LawSerializer,
-    VideoSerializer,
+    AssociationImageSerializer,
+    AssociationSerializer,
     BudgetSerializer,
     DistrictSerializer,
-    ExtraDocSerializer, ExtraImageSerializer,
+    ExtraDocSerializer,
+    ExtraImageSerializer,
     ImagesTourSerializer,
     InformationSerializer,
-    MessageSerializer, MessageCreateSerializer,
+    LawSerializer,
+    MessageCreateSerializer,
     PartnerSerializer,
+    PostDocumentSerializer,
+    PostFileSerializer,
+    PostImageSerializer,
     PostSerializer,
-    PostDocumentSerializer, PostFileSerializer, PostImageSerializer, PostVideoSerializer,
+    PostVideoSerializer,
     RoleSerializer,
     SecreatarySectionSerializer,
     SecretarySerializer,
     SectionSerializer,
     TeamSerializer,
     TourSerializer,
-    YearGoalsSerializer
+    VideoSerializer,
+    YearGoalsSerializer,
 )
 
 
@@ -74,7 +99,7 @@ class AssociationViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
     serializer_class = AssociationSerializer
 
     def get_queryset(self):
-        return Association.objects.optimized().filter(tenant=self.request.tenant).order_by('name')
+        return Association.objects.optimized().order_by('name')
 
 
 # Association Images ViewSet
@@ -98,7 +123,7 @@ class VideoViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
     serializer_class = VideoSerializer
 
     def get_queryset(self):
-        return Video.objects.filter(tenant=self.request.tenant).order_by('-created_at')
+        return Video.objects.order_by('-created_at')
 
 
 # Budget ViewSet
@@ -113,7 +138,7 @@ class BudgetViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
     serializer_class = BudgetSerializer
 
     def get_queryset(self):
-        return Budget.objects.filter(tenant=self.request.tenant).order_by('-date')
+        return Budget.objects.order_by('-date')
 
 
 # ExtraDoc ViewSet
@@ -186,7 +211,7 @@ class PartnerViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
     serializer_class = PartnerSerializer
 
     def get_queryset(self):
-        return Partner.objects.filter(tenant=self.request.tenant).order_by('title')
+        return Partner.objects.order_by('title')
 
 
 # Role ViewSet
@@ -200,7 +225,7 @@ class RoleViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
     serializer_class = RoleSerializer
 
     def get_queryset(self):
-        return Role.objects.filter(tenant=self.request.tenant).order_by('title')
+        return Role.objects.order_by('title')
 
 
 # Post ViewSet
@@ -216,7 +241,7 @@ class PostViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
     serializer_class = PostSerializer
 
     def get_queryset(self):
-        return Post.objects.optimized().filter(tenant=self.request.tenant).order_by('-date')
+        return Post.objects.optimized().order_by('-date')
 
 
 # PostDocument ViewSet
@@ -270,7 +295,7 @@ class SectionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
     serializer_class = SectionSerializer
 
     def get_queryset(self):
-        return Section.objects.filter(tenant=self.request.tenant).order_by('title')
+        return Section.objects.order_by('title')
 
 
 # Secretary ViewSet
@@ -338,7 +363,7 @@ class YearGoalsViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
     serializer_class = YearGoalsSerializer
 
     def get_queryset(self):
-        return YearGoals.objects.filter(tenant=self.request.tenant).order_by('-year')
+        return YearGoals.objects.order_by('-year')
 
 
 # Law ViewSet
@@ -353,4 +378,4 @@ class LawViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gene
     serializer_class = LawSerializer
 
     def get_queryset(self):
-        return Law.objects.optimized().filter(tenant=self.request.tenant).order_by('-aprovation_date')
+        return Law.objects.optimized().order_by('-aprovation_date')
