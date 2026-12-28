@@ -20,6 +20,8 @@ COPY Pipfile Pipfile.lock /app/
 
 RUN pipenv install --deploy --system
 
+ENV DJANGO_SETTINGS_MODULE=camaramz.settings.prod
+
 # 3. NOW copy the rest of your project code
 COPY . /app/
 
