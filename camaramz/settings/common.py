@@ -146,7 +146,8 @@ USE_TZ = True
 # --- STATIC & MEDIA FILES ---
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_DIRS = [BASE_DIR / "static"]
+STATICFILES_DIRS = [BASE_DIR / "camaramz" / "static"]
+
 
 MEDIA_URL = "/media/"
 
