@@ -1,11 +1,10 @@
 
 import base64
-import os
 from datetime import date, timedelta
 from decimal import Decimal
 from io import BytesIO
 
-from django.conf import settings
+from django.contrib.staticfiles import finders
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.template.loader import get_template
@@ -96,7 +95,8 @@ class PDF:
         self.text = f"{self.text}"
 
         template = get_template("certificates/certificate_off.html")
-        logo_path = os.path.join(settings.STATIC_ROOT, "images", "stp_logo.png")
+
+        logo_path = finders.find("images/stp_logo.png")
         with open(logo_path, "rb") as img_file:
             logo_b64 = base64.b64encode(img_file.read()).decode("utf-8")
 
