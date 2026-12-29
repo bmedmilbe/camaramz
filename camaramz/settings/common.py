@@ -286,8 +286,9 @@ EMAIL_HOST_USER = "edmilbe@gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 
-ADMINS = [("Ramos", "admin@hotmail.com")]
+EMAIL_TIMEOUT = 5
 
+ADMINS = []
 # --- LOGGING ---
 LOGGING = {
     "version": 1,
