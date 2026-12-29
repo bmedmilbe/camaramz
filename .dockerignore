@@ -7,7 +7,6 @@
 
 # --- Django Specific: Use wildcards to catch subdirectories ---
 **/media/
-**/static/
 **/static_root/
 **/staticfiles/
 **/backups/
