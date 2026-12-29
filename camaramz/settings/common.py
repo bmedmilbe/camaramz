@@ -1,7 +1,8 @@
 import os
-from pathlib import Path
-from datetime import timedelta
 import socket
+from datetime import timedelta
+from pathlib import Path
+
 from django.utils.translation import gettext_lazy as _
 
 # --- PATHS ---
@@ -145,6 +146,7 @@ USE_TZ = True
 # --- STATIC & MEDIA FILES ---
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 MEDIA_URL = "/media/"
 

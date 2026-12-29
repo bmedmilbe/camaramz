@@ -1,5 +1,4 @@
 *.pyc
-/static/
 dev.py
 general.log
 *:Zone.Identifier
